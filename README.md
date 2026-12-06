@@ -275,6 +275,74 @@ Step 4: final answer passed check_answer()
 - Every step (notes retrieved, prefs built, candidates, each attempt and check result) is written to `logs/vibematch.log`. Add `-v` to also print it on screen.
 
 ---
+## Spotify Integration (web page only)
+
+`src/spotify.py` connects the web page to Spotify in two levels. On Spotify, the app is called **MoodTune**. That name appears in the Spotify dashboard, on Spotify's login screen, in saved playlist names and in the not-allowlisted message. Everywhere else, the project is still VibeMatch. Spotify is only used for links and playlists. It does **not** supply song features: Spotify stopped giving new apps audio features (energy, valence and so on) in November 2024, so the scorer still uses `data/songs.csv`.
+
+### Level 1: Spotify links for every visitor
+
+For each recommended song, the app looks the song up with Spotify's Search API (`type=track`, `limit=1`, searching by title and artist) using the **Client Credentials** flow, an app-only login with no user involved. The **Retrieved songs** table then shows:
+
+- **Cover:** the album art, when a match is found.
+- **Spotify:** a link to the track, or to an `open.spotify.com/search/...` page when there is no match.
+- **On Spotify:** `✓ found` or `search link`.
+
+Rules:
+
+- **Artist must match.** A search result is accepted only if one of its artists matches the catalog artist. The check ignores case, accents, punctuation and a leading "The". This stops a cover version or a same-named song by another artist from being linked.
+- **Caching.** Results (matches and confirmed non-matches) and the app token are cached in memory. The token is renewed shortly before it expires, or once after a `401`.
+- **Never breaks recommendations.** If Spotify isn't set up, a request fails, or the network is down, the song gets a search link. If Search returns `403` (not available for this app), the app stops calling it for an hour and uses search links.
+
+**The current catalog is fictional** (the 20 songs were written for VibeMatch 1.0), so today almost every song gets a search link and an empty Cover. Level 1 starts finding real tracks once the catalog contains real songs.
+
+### Level 2: Save to Spotify (invited testers only)
+
+Under the songs table, **Save to Spotify** creates a private playlist named `MoodTune: <mood>` (for example `MoodTune: Chill`, with the description "Recommended by MoodTune") containing the songs Level 1 found on Spotify:
+
+1. The button opens Spotify's login page in a new tab. It uses the **Authorization Code with PKCE** flow with only the `playlist-modify-private` scope, so VibeMatch can create and edit private playlists and can't see anything else in the account. PKCE needs no client secret in the browser.
+2. Spotify sends the user back to the app (`SPOTIFY_REDIRECT_URI`). The app exchanges the code for a token, creates the playlist (`POST /me/playlists`), adds the tracks (`POST /playlists/{id}/items`) and shows a link to it.
+3. Later saves in the same browser tab reuse the login, renewing it when it expires.
+
+What happens when something goes wrong:
+
+- **Not an invited tester.** If Spotify answers `403`, the page shows *"Saving playlists is limited to invited testers while MoodTune is in Spotify's Development Mode"*. The Level 1 links in the table keep working.
+- **Nothing to save.** If none of the songs were found on Spotify, the button is hidden and the page says why. This is always the case with the current fictional catalog.
+- **Cancelled, expired or reused login.** The page shows a message and asks the user to click Save to Spotify again. A login link works once and expires after 10 minutes.
+
+Privacy:
+
+- **Tokens.** User tokens are kept only in that browser session's `st.session_state`. They are never written to disk, `.env` or `logs/vibematch.log`, and log messages never include them.
+- **What the server remembers during a login.** Because Spotify's redirect opens a new browser session, the server keeps the PKCE verifier and the list of songs to save for up to 10 minutes, under a random `state` value. This contains no tokens.
+
+### Spotify Development Mode limits
+
+New Spotify apps run in **Development Mode**, and VibeMatch is designed around its limits:
+
+- **5 users.** At most 5 Spotify users can use Level 2, and the app owner must add each one by email under **User Management** in the Spotify dashboard. Everyone else gets the 403 message above.
+- **Premium.** The app owner needs a Spotify Premium account.
+- **No Extended Quota.** Spotify grants Extended Quota (no user limit) only to organizations, not individual developers, so this limit is permanent for this project.
+- **Search results.** Search returns at most 10 results per request. VibeMatch asks for 1.
+
+### Setting it up
+
+1. At https://developer.spotify.com/dashboard, create an app named **MoodTune** with the **Web API**. For the description (at most 256 characters), use:
+
+   > MoodTune is an AI music recommender: it finds songs for a mood using retrieval-augmented generation and an AI agent. It links each pick on Spotify and lets invited testers save them as a private playlist. It reads no other account data.
+2. Under **Redirect URIs**, add `http://127.0.0.1:8501`. Spotify doesn't accept `localhost`, so use the IP address.
+3. Under **User Management**, add the Spotify account emails of up to 5 testers. Include your own.
+4. Copy the **Client ID** and **Client secret** into `.env`. The `SPOTIFY_*` settings can also go in `.streamlit/secrets.toml`, which wins over `.env`:
+
+   ```
+   SPOTIFY_CLIENT_ID=...
+   SPOTIFY_CLIENT_SECRET=...
+   # SPOTIFY_REDIRECT_URI=http://127.0.0.1:8501   (the default; must match step 2 exactly)
+   ```
+
+5. Run `streamlit run app.py`.
+
+The client secret is used only on the server, for Level 1. The command line (`src/main.py`) does not use Spotify.
+
+---
 ## Setup Instructions
 
 ### Requirements
@@ -337,7 +405,7 @@ Run every command from the project folder (the app reads `data/` with relative p
    ```
 
    `streamlit run app.py` opens `http://localhost:8501` (a page on your own computer, not a public site). It has three tabs:
-   - **Ask:** type a request, pick **RAG** or **Agent** mode and the AI model in the sidebar, and see the answer next to the retrieved notes, the targets used, the retrieved songs and the pipeline log.
+   - **Ask:** type a request, pick **RAG** or **Agent** mode and the AI model in the sidebar, and see the answer next to the retrieved notes, the targets used, the retrieved songs (with Spotify links) and the pipeline log. If Spotify is set up, invited testers also get a **Save to Spotify** button (see [Spotify Integration](#spotify-integration-web-page-only)).
    - **Profile demo:** the original VibeMatch 1.0 scorer on the 8 hand-written profiles.
    - **Catalog:** the 20-song catalog.
 
@@ -350,7 +418,7 @@ Run every command from the project folder (the app reads `data/` with relative p
    python -m src.evaluate            # reliability evaluation on the real model (add --agent, --offline, --no-notes, --save)
    ```
 
-   The 42 tests run offline: the AI model is replaced by a scripted fake client, so no API key, Ollama or network is needed. `tests/test_rag.py` covers retrieval, the output check, the retry, the fallbacks and the input guardrails. `tests/test_agent.py` covers the agent's plan/act/check loop, the correction round, the step limit, invalid tool inputs and the fallbacks. `tests/test_config.py` covers `.env` loading, provider selection and API key errors. `tests/test_app.py` loads the Streamlit page with Streamlit's `AppTest` and submits requests in offline mode. `tests/test_recommender.py` covers the original scorer. `tests/test_evaluate.py` checks that the evaluation runs and that the offline template answers pass every case.
+   The 60 tests run offline: the AI model is replaced by a scripted fake client and every Spotify HTTP call is mocked, so no API key, Ollama, Spotify account or network is needed. `tests/test_spotify.py` covers a search match, an artist mismatch, the 403 and network fallbacks, caching, app and user token expiry, the PKCE login URL and callback, playlist creation, the 403 not-allowlisted message, and that tokens never appear in the logs. `tests/test_rag.py` covers retrieval, the output check, the retry, the fallbacks and the input guardrails. `tests/test_agent.py` covers the agent's plan/act/check loop, the correction round, the step limit, invalid tool inputs and the fallbacks. `tests/test_config.py` covers `.env` loading, provider selection and API key errors. `tests/test_app.py` loads the Streamlit page with Streamlit's `AppTest` and submits requests in offline mode. `tests/test_recommender.py` covers the original scorer. `tests/test_evaluate.py` checks that the evaluation runs and that the offline template answers pass every case.
 
 ---
 

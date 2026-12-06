@@ -32,3 +32,16 @@ def test_app_rejects_empty_request():
     [r for r in app.radio if r.label == "AI model"][0].set_value("Offline (no AI)").run()
     app.button[0].click().run()
     assert any("describe what you want" in w.value for w in app.warning)
+
+
+def test_app_shows_spotify_search_links_without_credentials():
+    app = run_app()
+    [r for r in app.radio if r.label == "AI model"][0].set_value("Offline (no AI)").run()
+    [box for box in app.text_input if box.label == "Your request"][0].input("music for the gym")
+    app.button[0].click().run()
+
+    assert not app.exception
+    table = app.dataframe[0].value
+    assert table["On Spotify"].eq("search link").all()
+    assert table["Spotify"].str.startswith("https://open.spotify.com/search/").all()
+    assert any("SPOTIFY_CLIENT_ID is missing" in c.value for c in app.caption)

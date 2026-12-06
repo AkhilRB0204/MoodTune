@@ -9,3 +9,18 @@ def offline_settings(monkeypatch, tmp_path):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setenv("OLLAMA_URL", "http://127.0.0.1:9")
     monkeypatch.setattr("src.rag.ENV_PATH", str(tmp_path / "missing.env"))
+
+    # Spotify: no credentials, no st.secrets, empty caches, and no real HTTP.
+    from src import spotify
+
+    for name in ("SPOTIFY_CLIENT_ID", "SPOTIFY_CLIENT_SECRET", "SPOTIFY_REDIRECT_URI"):
+        monkeypatch.delenv(name, raising=False)
+    monkeypatch.setattr(spotify, "read_secret", lambda name: "")
+
+    def no_network(*args, **kwargs):
+        raise OSError("network disabled in tests")
+
+    monkeypatch.setattr(spotify, "http_request", no_network)
+    spotify.reset_caches()
+    yield
+    spotify.reset_caches()

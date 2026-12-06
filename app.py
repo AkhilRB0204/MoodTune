@@ -19,6 +19,7 @@ from src.agent import ask_agent  # noqa: E402
 from src.main import PROFILES, setup_logging  # noqa: E402
 from src.rag import ask, check_api_key, find_api_key, load_knowledge_base, make_client  # noqa: E402
 from src.recommender import load_songs, recommend_songs  # noqa: E402
+from src import spotify  # noqa: E402
 
 SOURCE_LABELS = {
     "claude": "Written by {model} from retrieved data (RAG)",
@@ -51,14 +52,101 @@ def model_status(provider: str, key: str):
     return check_api_key(client)
 
 
-def songs_table(candidates):
-    return pd.DataFrame([
-        {
+def songs_table(candidates, links=None):
+    rows = []
+    for i, (song, score, reasons) in enumerate(candidates):
+        row = {}
+        if links is not None:
+            row["Cover"] = links[i].image_url or None
+        row.update({
             "Title": song["title"], "Artist": song["artist"], "Genre": song["genre"], "Mood": song["mood"],
             "Energy": song["energy"], "Score": round(score, 2), "Why it matched": reasons or "nothing",
-        }
-        for song, score, reasons in candidates
-    ])
+        })
+        if links is not None:
+            row["Spotify"] = links[i].url
+            row["On Spotify"] = "✓ found" if links[i].matched else "search link"
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
+SPOTIFY_COLUMNS = {
+    "Cover": st.column_config.ImageColumn("Cover", width="small"),
+    "Spotify": st.column_config.LinkColumn("Spotify", display_text="Open ↗"),
+}
+
+
+def handle_spotify_callback(config):
+    """Spotify redirects back here (?code=..&state=..) after a Save to Spotify login,
+    usually in a new tab. Finish the login, save the playlist, then clear the URL."""
+    params = st.query_params
+    if "state" not in params or ("code" not in params and "error" not in params):
+        return
+    code, state, error = params.get("code"), params.get("state"), params.get("error")
+    st.query_params.clear()
+    if error:
+        st.session_state["spotify_notice"] = ("warning", f"Spotify login was cancelled ({error}).", "")
+        return
+    try:
+        token, pending = spotify.complete_login(code, state, config)
+    except spotify.SpotifyError as failure:
+        st.session_state["spotify_notice"] = ("error", str(failure), "")
+        return
+    st.session_state["spotify_token"] = token  # this browser session only; never logged or saved
+    outcome = spotify.save_playlist(token, pending["mood"], pending["track_ids"], config)
+    remember_save(outcome)
+
+
+def remember_save(outcome):
+    if outcome.token is None:
+        st.session_state.pop("spotify_token", None)
+    else:
+        st.session_state["spotify_token"] = outcome.token
+    if outcome.ok:
+        st.session_state["spotify_notice"] = ("success", outcome.message, outcome.playlist_url)
+    elif outcome.not_allowlisted:
+        st.session_state["spotify_notice"] = (
+            "warning", outcome.message + ". The Spotify links in the song table still work.", "")
+    else:
+        st.session_state["spotify_notice"] = ("error", outcome.message, "")
+
+
+def show_spotify_notice():
+    notice = st.session_state.pop("spotify_notice", None)
+    if notice:
+        kind, message, url = notice
+        getattr(st, kind)(message)
+        if url:
+            st.link_button("Open the playlist in Spotify", url)
+
+
+def spotify_save_section(result, links, config):
+    st.subheader("Save to Spotify")
+    show_spotify_notice()
+    if not config.can_save:
+        st.caption("Spotify saving is not set up (SPOTIFY_CLIENT_ID is missing). See the README.")
+        return
+    track_ids = [link.track_id for link in links if link.matched]
+    if not track_ids:
+        st.caption("None of these songs were found on Spotify, so there is nothing to save. "
+                   "Use the search links in the table instead.")
+        return
+    mood = (result.prefs or {}).get("mood") or "mix"
+    name = spotify.playlist_name(mood)
+    st.caption(f"Creates a private playlist “{name}” with the {len(track_ids)} songs found on Spotify. "
+               "Only testers invited to this Spotify app can save while it is in Development Mode.")
+    if st.session_state.get("spotify_token"):
+        if st.button("Save to Spotify"):
+            with st.spinner("Saving to Spotify..."):
+                remember_save(spotify.save_playlist(st.session_state["spotify_token"], mood, track_ids, config))
+            st.rerun()
+        return
+    key = (mood, tuple(track_ids))
+    login = st.session_state.get("spotify_login")
+    if not login or login[0] != key:  # one login link per result, not one per rerun
+        login = (key, spotify.begin_save(mood, track_ids, config))
+        st.session_state["spotify_login"] = login
+    st.link_button("Save to Spotify (log in)", login[1])
+    st.caption("Opens Spotify in a new tab; after you log in, the playlist is created there.")
 
 
 try:
@@ -104,6 +192,11 @@ with st.sidebar:
 st.title("🎵 VibeMatch")
 st.caption("Describe what you want to listen to. Answers come only from songs and notes retrieved from this project's data.")
 
+spotify_config = spotify.load_config()
+handle_spotify_callback(spotify_config)
+if not st.session_state.get("result"):
+    show_spotify_notice()  # e.g. in the tab Spotify's login opened, where there is no answer on screen
+
 tab_ask, tab_profiles, tab_catalog = st.tabs(["Ask", "Profile demo", "Catalog"])
 
 # ---------------------------------------------------------------- ask
@@ -113,48 +206,56 @@ with tab_ask:
         submitted = st.form_submit_button("Recommend")
 
     if submitted:
+        # Keep the answer in the session so buttons below it (Save to Spotify) don't wipe it.
+        st.session_state.pop("result", None)
         answer_fn = ask_agent if mode == "Agent" else ask
         try:
             with st.spinner("The agent is planning and checking..." if mode == "Agent" else "Retrieving and generating..."):
-                result = answer_fn(query, songs, knowledge_base, client)
+                st.session_state["result"] = (answer_fn(query, songs, knowledge_base, client), mode)
         except ValueError as error:
             st.warning(str(error))
         except Exception as error:  # never show a raw traceback to the user
             st.error(f"Something went wrong: {error}. Details are in logs/vibematch.log.")
-        else:
-            label = SOURCE_LABELS.get(result.source, result.source).format(model=result.model or "AI model")
-            (st.success if result.source in ("claude", "agent") else st.info)(label)
-            log_text = " ".join(result.log)
-            if "AuthenticationError" in log_text:
-                st.error("Claude rejected the API key (401). Check that you pasted a complete, active key "
-                         "from platform.claude.com → API Keys. Showing the template answer instead.")
-            elif "PermissionDeniedError" in log_text or "credit balance" in log_text.lower():
-                st.error("The API key works but the account can't make requests. Check Billing / credits "
-                         "on platform.claude.com.")
-            elif "API error" in log_text:
-                st.error("The AI model call failed; see the pipeline log below for details.")
-            st.subheader("Recommendation")
-            st.text(result.answer)
 
-            left, right = st.columns(2)
-            with left:
-                st.subheader("Retrieved notes")
-                if result.notes:
-                    for note in result.notes:
-                        with st.expander(note["title"]):
-                            st.write(note["text"])
-                else:
-                    st.write("No notes matched.")
-            with right:
-                st.subheader("Targets used")
-                st.json(result.prefs or {})
+    if st.session_state.get("result"):
+        result, result_mode = st.session_state["result"]
+        label = SOURCE_LABELS.get(result.source, result.source).format(model=result.model or "AI model")
+        (st.success if result.source in ("claude", "agent") else st.info)(label)
+        log_text = " ".join(result.log)
+        if "AuthenticationError" in log_text:
+            st.error("Claude rejected the API key (401). Check that you pasted a complete, active key "
+                     "from platform.claude.com → API Keys. Showing the template answer instead.")
+        elif "PermissionDeniedError" in log_text or "credit balance" in log_text.lower():
+            st.error("The API key works but the account can't make requests. Check Billing / credits "
+                     "on platform.claude.com.")
+        elif "API error" in log_text:
+            st.error("The AI model call failed; see the pipeline log below for details.")
+        st.subheader("Recommendation")
+        st.text(result.answer)
 
-            st.subheader("Retrieved songs")
-            st.dataframe(songs_table(result.candidates), hide_index=True, width="stretch")
+        left, right = st.columns(2)
+        with left:
+            st.subheader("Retrieved notes")
+            if result.notes:
+                for note in result.notes:
+                    with st.expander(note["title"]):
+                        st.write(note["text"])
+            else:
+                st.write("No notes matched.")
+        with right:
+            st.subheader("Targets used")
+            st.json(result.prefs or {})
 
-            with st.expander("Pipeline log (also saved to logs/vibematch.log)", expanded=mode == "Agent"):
-                for line in result.log:
-                    st.markdown(f"- {line}")
+        st.subheader("Retrieved songs")
+        links = spotify.link_songs([song for song, _, _ in result.candidates], spotify_config)
+        st.dataframe(songs_table(result.candidates, links), hide_index=True, width="stretch",
+                     column_config=SPOTIFY_COLUMNS)
+
+        spotify_save_section(result, links, spotify_config)
+
+        with st.expander("Pipeline log (also saved to logs/vibematch.log)", expanded=result_mode == "Agent"):
+            for line in result.log:
+                st.markdown(f"- {line}")
 
 # ---------------------------------------------------------------- profiles
 with tab_profiles:
