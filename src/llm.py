@@ -26,6 +26,7 @@ logger = logging.getLogger("vibematch.llm")
 
 DEFAULT_GEMINI_MODEL = "gemini-3.5-flash"  # free tier; gemini-2.5-flash is closed to new keys
 PING_SECONDS = 1.0  # how long "Auto" waits to see if Ollama is running
+GEMINI_TIMEOUT_SECONDS = 60  # per Gemini request; a slower reply falls back to the offline answer
 
 
 class LLMError(Exception):
@@ -189,7 +190,12 @@ class GeminiClient:
                 from google import genai
             except ImportError as error:
                 raise LLMError("The google-genai package is not installed: pip install google-genai") from error
-            sdk_client = genai.Client(api_key=api_key)
+            from google.genai import types
+            # A time limit and a single attempt: with no timeout the SDK waits as long as Google takes
+            # (one evaluation request took over 6 minutes), but a slow or rate-limited request should
+            # fall back to the offline answer quickly and say so.
+            sdk_client = genai.Client(api_key=api_key, http_options=types.HttpOptions(
+                timeout=GEMINI_TIMEOUT_SECONDS * 1000, retry_options=types.HttpRetryOptions(attempts=1)))
         self._sdk = sdk_client
 
     @staticmethod

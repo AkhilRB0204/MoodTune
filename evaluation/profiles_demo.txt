@@ -1,0 +1,268 @@
+Loading songs from data/songs.csv...
+Loaded songs: 300
+
+================================================================
+Profile: Pop / Happy (default)
+  genre=pop, mood=happy, energy=0.8
+================================================================
+1. As It Was by Harry Styles  [pop / happy]
+   Score: 4.79
+     - genre match (+2.00)
+     - mood match (+1.50)
+     - energy 0.73 near target 0.80 (+1.29)
+2. Left and Right (Feat. Jung Kook of BTS) by Charlie Puth, Jung Kook, BTS  [pop / happy]
+   Score: 4.37
+     - genre match (+2.00)
+     - mood match (+1.50)
+     - energy 0.59 near target 0.80 (+0.87)
+3. I Ain't Worried by OneRepublic  [pop / euphoric]
+   Score: 4.25
+     - genre match (+2.00)
+     - similar mood: euphoric (+0.75)
+     - energy 0.80 near target 0.80 (+1.50)
+4. Calm Down (with Selena Gomez) by Rema, Selena Gomez  [pop / euphoric]
+   Score: 4.22
+     - genre match (+2.00)
+     - similar mood: euphoric (+0.75)
+     - energy 0.81 near target 0.80 (+1.47)
+5. Beggin' by Måneskin  [indie pop / happy]
+   Score: 4.00
+     - similar genre: indie pop (+1.00)
+     - mood match (+1.50)
+     - energy 0.80 near target 0.80 (+1.50)
+
+================================================================
+Profile: High-Energy Pop
+  genre=pop, mood=happy, energy=0.85, valence=0.85, acousticness=0.15
+================================================================
+1. As It Was by Harry Styles  [pop / happy]
+   Score: 5.57
+     - genre match (+2.00)
+     - mood match (+1.50)
+     - energy 0.73 near target 0.85 (+1.14)
+     - valence 0.66 near target 0.85 (+0.62)
+     - acousticness 0.34 near target 0.15 (+0.31)
+2. I Ain't Worried by OneRepublic  [pop / euphoric]
+   Score: 5.47
+     - genre match (+2.00)
+     - similar mood: euphoric (+0.75)
+     - energy 0.80 near target 0.85 (+1.35)
+     - valence 0.82 near target 0.85 (+0.94)
+     - acousticness 0.08 near target 0.15 (+0.43)
+3. Calm Down (with Selena Gomez) by Rema, Selena Gomez  [pop / euphoric]
+   Score: 5.30
+     - genre match (+2.00)
+     - similar mood: euphoric (+0.75)
+     - energy 0.81 near target 0.85 (+1.38)
+     - valence 0.80 near target 0.85 (+0.90)
+     - acousticness 0.38 near target 0.15 (+0.27)
+4. Left and Right (Feat. Jung Kook of BTS) by Charlie Puth, Jung Kook, BTS  [pop / happy]
+   Score: 4.99
+     - genre match (+2.00)
+     - mood match (+1.50)
+     - energy 0.59 near target 0.85 (+0.72)
+     - valence 0.72 near target 0.85 (+0.74)
+     - acousticness 0.62 near target 0.15 (+0.03)
+5. Sweet Dreams (Are Made of This) - Remastered by Eurythmics, Annie Lennox, Dave Stewart  [synth pop / happy]
+   Score: 4.94
+     - similar genre: synth pop (+1.00)
+     - mood match (+1.50)
+     - energy 0.71 near target 0.85 (+1.08)
+     - valence 0.88 near target 0.85 (+0.94)
+     - acousticness 0.23 near target 0.15 (+0.42)
+
+================================================================
+Profile: Chill Lofi (late-night study)
+  genre=lofi, mood=chill, energy=0.4, valence=0.6, acousticness=0.8
+================================================================
+1. Strummer Boy by Dusty Decks  [lofi / focused]
+   Score: 5.14
+     - genre match (+2.00)
+     - similar mood: focused (+0.75)
+     - energy 0.36 near target 0.40 (+1.38)
+     - valence 0.42 near target 0.60 (+0.64)
+     - acousticness 0.93 near target 0.80 (+0.37)
+2. After Surf Sandwich by Breakfast For Brunch  [lofi / focused]
+   Score: 5.05
+     - genre match (+2.00)
+     - similar mood: focused (+0.75)
+     - energy 0.36 near target 0.40 (+1.38)
+     - valence 0.32 near target 0.60 (+0.44)
+     - acousticness 0.78 near target 0.80 (+0.48)
+3. Distractions by Timothy Infinite  [lofi / focused]
+   Score: 5.04
+     - genre match (+2.00)
+     - similar mood: focused (+0.75)
+     - energy 0.41 near target 0.40 (+1.47)
+     - valence 0.28 near target 0.60 (+0.36)
+     - acousticness 0.84 near target 0.80 (+0.46)
+4. Chapman by Olivier Abeille  [lofi / focused]
+   Score: 4.72
+     - genre match (+2.00)
+     - similar mood: focused (+0.75)
+     - energy 0.29 near target 0.40 (+1.17)
+     - valence 0.28 near target 0.60 (+0.36)
+     - acousticness 0.86 near target 0.80 (+0.44)
+5. Skin Tone by Timothy Infinite  [lofi / focused]
+   Score: 4.60
+     - genre match (+2.00)
+     - similar mood: focused (+0.75)
+     - energy 0.48 near target 0.40 (+1.26)
+     - valence 0.20 near target 0.60 (+0.20)
+     - acousticness 0.69 near target 0.80 (+0.39)
+
+================================================================
+Profile: Deep Intense Rock
+  genre=rock, mood=intense, energy=0.92, valence=0.4, acousticness=0.1
+================================================================
+1. Sex, Drugs, Etc. by Beach Weather  [rock / intense]
+   Score: 6.03
+     - genre match (+2.00)
+     - mood match (+1.50)
+     - energy 0.84 near target 0.92 (+1.26)
+     - valence 0.47 near target 0.40 (+0.86)
+     - acousticness 0.01 near target 0.10 (+0.41)
+2. 505 by Arctic Monkeys  [rock / intense]
+   Score: 5.95
+     - genre match (+2.00)
+     - mood match (+1.50)
+     - energy 0.87 near target 0.92 (+1.35)
+     - valence 0.25 near target 0.40 (+0.70)
+     - acousticness 0.00 near target 0.10 (+0.40)
+3. Hold Me Closer by Elton John, Britney Spears  [rock / intense]
+   Score: 5.78
+     - genre match (+2.00)
+     - mood match (+1.50)
+     - energy 0.75 near target 0.92 (+0.99)
+     - valence 0.49 near target 0.40 (+0.82)
+     - acousticness 0.07 near target 0.10 (+0.47)
+4. You Get Me So High by The Neighbourhood  [alt rock / intense]
+   Score: 5.27
+     - similar genre: alt rock (+1.00)
+     - mood match (+1.50)
+     - energy 0.88 near target 0.92 (+1.38)
+     - valence 0.39 near target 0.40 (+0.98)
+     - acousticness 0.19 near target 0.10 (+0.41)
+5. Bones by Imagine Dragons  [rock / moody]
+   Score: 4.79
+     - genre match (+2.00)
+     - similar mood: moody (+0.75)
+     - energy 0.74 near target 0.92 (+0.96)
+     - valence 0.57 near target 0.40 (+0.66)
+     - acousticness 0.02 near target 0.10 (+0.42)
+
+================================================================
+Profile: Adversarial: Sad Banger (sad mood, 0.9 energy)
+  genre=pop, mood=sad, energy=0.9, valence=0.2
+================================================================
+1. Glimpse of Us by Joji  [pop / sad]
+   Score: 4.36
+     - genre match (+2.00)
+     - mood match (+1.50)
+     - valence 0.27 near target 0.20 (+0.86)
+2. I'm Good (Blue) by David Guetta, Bebe Rexha  [pop / intense]
+   Score: 4.12
+     - genre match (+2.00)
+     - energy 0.96 near target 0.90 (+1.32)
+     - valence 0.30 near target 0.20 (+0.80)
+3. Sweater Weather by The Neighbourhood  [pop / intense]
+   Score: 3.83
+     - genre match (+2.00)
+     - energy 0.81 near target 0.90 (+1.23)
+     - valence 0.40 near target 0.20 (+0.60)
+4. Under The Influence by Chris Brown  [pop / moody]
+   Score: 3.65
+     - genre match (+2.00)
+     - energy 0.69 near target 0.90 (+0.87)
+     - valence 0.31 near target 0.20 (+0.78)
+5. Another Love by Tom Odell  [pop / chill]
+   Score: 3.28
+     - genre match (+2.00)
+     - energy 0.54 near target 0.90 (+0.42)
+     - valence 0.13 near target 0.20 (+0.86)
+
+================================================================
+Profile: Adversarial: Unknown K-Pop / hype
+  genre=k-pop, mood=hype, energy=0.8
+================================================================
+1. Run BTS by BTS  [k-pop / euphoric]
+   Score: 3.44
+     - genre match (+2.00)
+     - energy 0.82 near target 0.80 (+1.44)
+2. Dynamite by BTS  [k-pop / euphoric]
+   Score: 3.41
+     - genre match (+2.00)
+     - energy 0.77 near target 0.80 (+1.41)
+3. Pink Venom by BLACKPINK  [k-pop / happy]
+   Score: 3.26
+     - genre match (+2.00)
+     - energy 0.72 near target 0.80 (+1.26)
+4. Yet To Come by BTS  [k-pop / euphoric]
+   Score: 3.23
+     - genre match (+2.00)
+     - energy 0.89 near target 0.80 (+1.23)
+5. LOVE DIVE by IVE  [k-pop / moody]
+   Score: 3.23
+     - genre match (+2.00)
+     - energy 0.71 near target 0.80 (+1.23)
+
+================================================================
+Profile: Adversarial: 'lo-fi' spelling
+  genre=lo-fi, mood=chill, energy=0.4
+================================================================
+1. K. by Cigarettes After Sex  [ambient / chill]
+   Score: 3.00
+     - mood match (+1.50)
+     - energy 0.40 near target 0.40 (+1.50)
+2. Hex by 80purppp  [other / chill]
+   Score: 3.00
+     - mood match (+1.50)
+     - energy 0.40 near target 0.40 (+1.50)
+3. Ivy by Frank Ocean  [soul / chill]
+   Score: 2.97
+     - mood match (+1.50)
+     - energy 0.39 near target 0.40 (+1.47)
+4. I Wanna Be Yours by Arctic Monkeys  [rock / chill]
+   Score: 2.94
+     - mood match (+1.50)
+     - energy 0.42 near target 0.40 (+1.44)
+5. Mount Everest by Labrinth  [indie pop / chill]
+   Score: 2.91
+     - mood match (+1.50)
+     - energy 0.43 near target 0.40 (+1.41)
+
+================================================================
+Profile: Adversarial: Angry Classical
+  genre=classical, mood=angry, energy=0.5, valence=0.5, acousticness=0.5
+================================================================
+1. Experience by Ludovico Einaudi, Daniel Hope, I Virtuosi Italiani  [classical / sad]
+   Score: 3.50
+     - genre match (+2.00)
+     - energy 0.45 near target 0.50 (+1.35)
+     - valence 0.04 near target 0.50 (+0.08)
+     - acousticness 0.93 near target 0.50 (+0.07)
+2. Ophelia by The Lumineers  [folk / moody]
+   Score: 3.29
+     - similar mood: moody (+0.75)
+     - energy 0.57 near target 0.50 (+1.29)
+     - valence 0.57 near target 0.50 (+0.86)
+     - acousticness 0.61 near target 0.50 (+0.39)
+3. Rock and A Hard Place by Bailey Zimmerman  [country / moody]
+   Score: 3.24
+     - similar mood: moody (+0.75)
+     - energy 0.57 near target 0.50 (+1.29)
+     - valence 0.39 near target 0.50 (+0.78)
+     - acousticness 0.58 near target 0.50 (+0.42)
+4. Cello Suite No. 1 in G Major, BWV 1007: I. Prélude by Johann Sebastian Bach, Yo-Yo Ma  [classical / peaceful]
+   Score: 3.19
+     - genre match (+2.00)
+     - energy 0.16 near target 0.50 (+0.48)
+     - valence 0.30 near target 0.50 (+0.60)
+     - acousticness 0.89 near target 0.50 (+0.11)
+5. Feliz Cumpleaños Ferxxo by Feid  [reggae / moody]
+   Score: 3.06
+     - similar mood: moody (+0.75)
+     - energy 0.55 near target 0.50 (+1.35)
+     - valence 0.57 near target 0.50 (+0.86)
+     - acousticness 0.10 near target 0.50 (+0.10)
+

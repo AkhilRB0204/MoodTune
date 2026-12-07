@@ -74,6 +74,14 @@ def test_text_answer_becomes_end_turn_and_system_prompt_is_passed():
     assert client.display_name.startswith("Gemini (gemini-3.5-flash")
 
 
+def test_real_sdk_client_has_a_time_limit_and_no_retries():
+    """Without a timeout the SDK waited as long as Google took (minutes); a slow or rate-limited request
+    must reach MoodTune quickly so it can fall back offline."""
+    options = GeminiClient(api_key="test-key")._sdk._api_client._http_options  # builds the client, no network
+    assert options.retry_options.attempts == 1
+    assert options.timeout == 60_000
+
+
 def test_gemini_2_models_turn_thinking_off():
     sdk = FakeSDK(reply(types.Part(text="hi")))
     GeminiClient(api_key="unused", model="gemini-2.5-flash", sdk_client=sdk).create(

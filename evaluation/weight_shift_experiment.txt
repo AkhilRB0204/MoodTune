@@ -1,0 +1,131 @@
+Loading songs from data/songs.csv...
+Weights: genre 2.0 -> 1.0, energy 1.5 -> 3.0 (300 songs)
+
+Profile: Pop / Happy (default)   {'genre': 'pop', 'mood': 'happy', 'energy': 0.8}
+  normal:
+    1. As It Was                              Harry Styles           [pop / happy] energy 0.73  4.79
+    2. Left and Right (Feat. Jung Kook of BTS Charlie Puth, Jung Koo [pop / happy] energy 0.59  4.37
+    3. I Ain't Worried                        OneRepublic            [pop / euphoric] energy 0.80  4.25
+    4. Calm Down (with Selena Gomez)          Rema, Selena Gomez     [pop / euphoric] energy 0.81  4.22
+    5. Beggin'                                Måneskin               [indie pop / happy] energy 0.80  4.00
+  experiment:
+    1. As It Was                              Harry Styles           [pop / happy] energy 0.73  5.08
+    2. Beggin'                                Måneskin               [indie pop / happy] energy 0.80  5.00
+    3. Everybody Wants To Rule The World      Tears For Fears        [synth pop / happy] energy 0.80  5.00
+    4. Washing Machine Heart                  Mitski                 [indie pop / happy] energy 0.82  4.88
+    5. I Ain't Worried                        OneRepublic            [pop / euphoric] energy 0.80  4.75
+  dropped out: ['Left and Right (Feat. Jung Kook of BTS)', 'Calm Down (with Selena Gomez)']
+  came in:     ['Everybody Wants To Rule The World', 'Washing Machine Heart']
+
+Profile: High-Energy Pop   {'genre': 'pop', 'mood': 'happy', 'energy': 0.85, 'valence': 0.85, 'acousticness': 0.15}
+  normal:
+    1. As It Was                              Harry Styles           [pop / happy] energy 0.73  5.57
+    2. I Ain't Worried                        OneRepublic            [pop / euphoric] energy 0.80  5.47
+    3. Calm Down (with Selena Gomez)          Rema, Selena Gomez     [pop / euphoric] energy 0.81  5.30
+    4. Left and Right (Feat. Jung Kook of BTS Charlie Puth, Jung Koo [pop / happy] energy 0.59  4.99
+    5. Sweet Dreams (Are Made of This) - Rema Eurythmics, Annie Lenn [synth pop / happy] energy 0.71  4.94
+  experiment:
+    1. Teenagers                              My Chemical Romance    [punk / happy] energy 0.86  5.82
+    2. I Ain't Worried                        OneRepublic            [pop / euphoric] energy 0.80  5.82
+    3. As It Was                              Harry Styles           [pop / happy] energy 0.73  5.71
+    4. Calm Down (with Selena Gomez)          Rema, Selena Gomez     [pop / euphoric] energy 0.81  5.68
+    5. Beggin'                                Måneskin               [indie pop / happy] energy 0.80  5.66
+  dropped out: ['Left and Right (Feat. Jung Kook of BTS)', 'Sweet Dreams (Are Made of This) - Remastered']
+  came in:     ['Teenagers', "Beggin'"]
+
+Profile: Chill Lofi (late-night study)   {'genre': 'lofi', 'mood': 'chill', 'energy': 0.4, 'valence': 0.6, 'acousticness': 0.8}
+  normal:
+    1. Strummer Boy                           Dusty Decks            [lofi / focused] energy 0.36  5.14
+    2. After Surf Sandwich                    Breakfast For Brunch   [lofi / focused] energy 0.36  5.05
+    3. Distractions                           Timothy Infinite       [lofi / focused] energy 0.41  5.04
+    4. Chapman                                Olivier Abeille        [lofi / focused] energy 0.29  4.72
+    5. Skin Tone                              Timothy Infinite       [lofi / focused] energy 0.48  4.60
+  experiment:
+    1. Hex                                    80purppp               [other / chill] energy 0.40  5.69
+    2. Ivy                                    Frank Ocean            [soul / chill] energy 0.39  5.67
+    3. (Sittin' On) the Dock of the Bay       Otis Redding           [blues / chill] energy 0.37  5.58
+    4. Old Ties and Companions                Watchhouse             [bluegrass / chill] energy 0.37  5.58
+    5. Strummer Boy                           Dusty Decks            [lofi / focused] energy 0.36  5.52
+  dropped out: ['After Surf Sandwich', 'Distractions', 'Chapman', 'Skin Tone']
+  came in:     ['Hex', 'Ivy', "(Sittin' On) the Dock of the Bay", 'Old Ties and Companions']
+
+Profile: Deep Intense Rock   {'genre': 'rock', 'mood': 'intense', 'energy': 0.92, 'valence': 0.4, 'acousticness': 0.1}
+  normal:
+    1. Sex, Drugs, Etc.                       Beach Weather          [rock / intense] energy 0.84  6.03
+    2. 505                                    Arctic Monkeys         [rock / intense] energy 0.87  5.95
+    3. Hold Me Closer                         Elton John, Britney Sp [rock / intense] energy 0.75  5.78
+    4. You Get Me So High                     The Neighbourhood      [alt rock / intense] energy 0.88  5.27
+    5. Bones                                  Imagine Dragons        [rock / moody] energy 0.74  4.79
+  experiment:
+    1. 505                                    Arctic Monkeys         [rock / intense] energy 0.87  6.30
+    2. Sex, Drugs, Etc.                       Beach Weather          [rock / intense] energy 0.84  6.29
+    3. You Get Me So High                     The Neighbourhood      [alt rock / intense] energy 0.88  6.15
+    4. Hold Me Closer                         Elton John, Britney Sp [rock / intense] energy 0.75  5.77
+    5. Freaks                                 Surf Curse             [indie pop / intense] energy 0.94  5.76
+  dropped out: ['Bones']
+  came in:     ['Freaks']
+
+Profile: Adversarial: Sad Banger (sad mood, 0.9 energy)   {'genre': 'pop', 'mood': 'sad', 'energy': 0.9, 'valence': 0.2}
+  normal:
+    1. Glimpse of Us                          Joji                   [pop / sad] energy 0.32  4.36
+    2. I'm Good (Blue)                        David Guetta, Bebe Rex [pop / intense] energy 0.96  4.12
+    3. Sweater Weather                        The Neighbourhood      [pop / intense] energy 0.81  3.83
+    4. Under The Influence                    Chris Brown            [pop / moody] energy 0.69  3.65
+    5. Another Love                           Tom Odell              [pop / chill] energy 0.54  3.28
+  experiment:
+    1. I'm Good (Blue)                        David Guetta, Bebe Rex [pop / intense] energy 0.96  4.44
+    2. Sweater Weather                        The Neighbourhood      [pop / intense] energy 0.81  4.06
+    3. Mr. Brightside                         The Killers            [alt rock / angry] energy 0.91  3.86
+    4. Freaks                                 Surf Curse             [indie pop / intense] energy 0.94  3.84
+    5. Only Love Can Hurt Like This           Paloma Faith           [soul / intense] energy 0.89  3.74
+  dropped out: ['Glimpse of Us', 'Under The Influence', 'Another Love']
+  came in:     ['Mr. Brightside', 'Freaks', 'Only Love Can Hurt Like This']
+
+Profile: Adversarial: Unknown K-Pop / hype   {'genre': 'k-pop', 'mood': 'hype', 'energy': 0.8}
+  normal:
+    1. Run BTS                                BTS                    [k-pop / euphoric] energy 0.82  3.44
+    2. Dynamite                               BTS                    [k-pop / euphoric] energy 0.77  3.41
+    3. Pink Venom                             BLACKPINK              [k-pop / happy] energy 0.72  3.26
+    4. Yet To Come                            BTS                    [k-pop / euphoric] energy 0.89  3.23
+    5. LOVE DIVE                              IVE                    [k-pop / moody] energy 0.71  3.23
+  experiment:
+    1. Run BTS                                BTS                    [k-pop / euphoric] energy 0.82  3.88
+    2. Dynamite                               BTS                    [k-pop / euphoric] energy 0.77  3.82
+    3. Pink Venom                             BLACKPINK              [k-pop / happy] energy 0.72  3.52
+    4. I Ain't Worried                        OneRepublic            [pop / euphoric] energy 0.80  3.50
+    5. Yet To Come                            BTS                    [k-pop / euphoric] energy 0.89  3.46
+  dropped out: ['LOVE DIVE']
+  came in:     ["I Ain't Worried"]
+
+Profile: Adversarial: 'lo-fi' spelling   {'genre': 'lo-fi', 'mood': 'chill', 'energy': 0.4}
+  normal:
+    1. K.                                     Cigarettes After Sex   [ambient / chill] energy 0.40  3.00
+    2. Hex                                    80purppp               [other / chill] energy 0.40  3.00
+    3. Ivy                                    Frank Ocean            [soul / chill] energy 0.39  2.97
+    4. I Wanna Be Yours                       Arctic Monkeys         [rock / chill] energy 0.42  2.94
+    5. Mount Everest                          Labrinth               [indie pop / chill] energy 0.43  2.91
+  experiment:
+    1. K.                                     Cigarettes After Sex   [ambient / chill] energy 0.40  4.50
+    2. Hex                                    80purppp               [other / chill] energy 0.40  4.50
+    3. Ivy                                    Frank Ocean            [soul / chill] energy 0.39  4.44
+    4. I Wanna Be Yours                       Arctic Monkeys         [rock / chill] energy 0.42  4.38
+    5. Mount Everest                          Labrinth               [indie pop / chill] energy 0.43  4.32
+  dropped out: []
+  came in:     []
+
+Profile: Adversarial: Angry Classical   {'genre': 'classical', 'mood': 'angry', 'energy': 0.5, 'valence': 0.5, 'acousticness': 0.5}
+  normal:
+    1. Experience                             Ludovico Einaudi, Dani [classical / sad] energy 0.45  3.50
+    2. Ophelia                                The Lumineers          [folk / moody] energy 0.57  3.29
+    3. Rock and A Hard Place                  Bailey Zimmerman       [country / moody] energy 0.57  3.24
+    4. Cello Suite No. 1 in G Major, BWV 1007 Johann Sebastian Bach, [classical / peaceful] energy 0.16  3.19
+    5. Feliz Cumpleaños Ferxxo                Feid                   [reggae / moody] energy 0.55  3.06
+  experiment:
+    1. Ophelia                                The Lumineers          [folk / moody] energy 0.57  4.58
+    2. Rock and A Hard Place                  Bailey Zimmerman       [country / moody] energy 0.57  4.53
+    3. Feliz Cumpleaños Ferxxo                Feid                   [reggae / moody] energy 0.55  4.41
+    4. Just the Two of Us (feat. Bill Withers Grover Washington, Jr. [jazz / chill] energy 0.50  4.25
+    5. You Are Enough                         Sleeping At Last       [ambient / chill] energy 0.50  4.23
+  dropped out: ['Experience', 'Cello Suite No. 1 in G Major, BWV 1007: I. Prélude']
+  came in:     ['Just the Two of Us (feat. Bill Withers)', 'You Are Enough']
+

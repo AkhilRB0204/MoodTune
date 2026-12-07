@@ -30,7 +30,7 @@ flowchart LR
     end
 
     subgraph Checks["Checking AI results"]
-        Tests["Tester: pytest<br/>37 offline tests, fake model"]
+        Tests["Tester: pytest<br/>159 offline tests, fake models"]
         Human["Human review<br/>user compares answer to sources;<br/>developer reads the log and<br/>--profiles adversarial demo"]
     end
 
@@ -69,5 +69,5 @@ flowchart LR
 ## Where results are checked
 
 - **Automatically, every request:** the evaluator checks the model's answer before it is shown. In agent mode the model also checks its own picks with `check_picks` first.
-- **Tests:** `pytest` runs 37 offline tests (scripted fake model client) covering the retriever, evaluator, retry, fallbacks, guardrails, and the agent's loop, step limit and tool-input validation.
+- **Tests:** `pytest` runs 159 offline tests (scripted fake model clients, a fake Gemini SDK, mocked Spotify HTTP) covering the retriever, evaluator, retry, fallbacks, guardrails, the agent's loop, step limit and tool-input validation, the Gemini adapter, Spotify and the web page.
 - **Humans:** the user sees the answer next to the notes and songs it came from, so unsupported claims are easy to spot; the developer reviews `logs/vibematch.log` and the adversarial profiles in `python -m src.main --profiles` (findings in `model_card.md`).
