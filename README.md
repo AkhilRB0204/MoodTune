@@ -4,13 +4,13 @@
 
 ## Original Project
 
-**Original project:** VibeMatch, the Module 3 Music Recommender Simulation. Its code is the earlier history of this repo: [AkhilRB0204/applied-ai-system-project](https://github.com/AkhilRB0204/applied-ai-system-project).
+**Original project:** MoodTune (Formerly VibeMatch), the Module 3 Music Recommender Simulation. Its code is the earlier history of this repo: [AkhilRB0204/applied-ai-system-project](https://github.com/AkhilRB0204/applied-ai-system-project).
 
 VibeMatch is a small, CLI-first, content-based music recommender. It loads a 20-song catalog from `data/songs.csv`, scores every song against a user's taste profile (genre, mood, energy, and optionally valence and acousticness), and prints the top 5 with a short reason for every point a song earned. I stress-tested it with 8 profiles, including four adversarial ones, ran a weight-shift experiment, and documented the biases I found in [`model_card.md`](model_card.md).
 
 ## Summary
 
-MoodTune (Formerly VibeMatch) adds **Retrieval-Augmented Generation**: you describe what you want in plain English, and an AI model (Claude, or a free local model through Ollama) writes recommendations grounded in songs and notes retrieved from the project's own data (see [AI Feature](#ai-feature-retrieval-augmented-generation-moodtune-20)). It also adds an **agentic workflow**: with `--agent`, the model turns a vague request into good search settings itself, calls retrieval tools, and checks its picks before answering, instead of relying on fixed keyword rules (see [Agentic Workflow](#ai-feature-agentic-workflow---agent)).
+MoodTune adds **Retrieval-Augmented Generation**: you describe what you want in plain English, and an AI model (Claude, or a free local model through Ollama) writes recommendations grounded in songs and notes retrieved from the project's own data (see [AI Feature](#ai-feature-retrieval-augmented-generation-moodtune-20)). It also adds an **agentic workflow**: with `--agent`, the model turns a vague request into good search settings itself, calls retrieval tools, and checks its picks before answering, instead of relying on fixed keyword rules (see [Agentic Workflow](#ai-feature-agentic-workflow---agent)).
 
 This matters because a plain recommender needs exact labels like `genre=lofi`, while people actually ask for things like "something for a rainy day." MoodTune 2.0 accepts natural requests but never invents songs: every pick is checked against what was retrieved, and if the AI fails, the app still answers from the data.
 
