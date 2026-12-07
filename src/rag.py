@@ -35,7 +35,7 @@ MAX_ANSWER_WORDS = 160  # guardrail: rejects rambling answers (the prompt asks f
 
 logger = logging.getLogger("vibematch.rag")
 
-SYSTEM_PROMPT = """You are VibeMatch, a music recommendation assistant for a small 20-song catalog.
+SYSTEM_PROMPT = """You are VibeMatch, a music recommendation assistant for a fixed catalog of real songs.
 
 You will receive the listener's request, background NOTES retrieved from a music knowledge base, and CANDIDATE SONGS retrieved from the catalog (with their scores and the reasons they matched).
 
@@ -176,6 +176,12 @@ def setting(name: str, default: str = "") -> str:
     return os.environ.get(name, "").strip() or read_env_value(name) or default
 
 
+def songs_path() -> str:
+    """The song catalog: data/songs.csv (real songs, built by src/build_catalog.py) unless
+    VIBEMATCH_SONGS points elsewhere (the tests use the 20 made-up songs in tests/fixtures/)."""
+    return setting("VIBEMATCH_SONGS", "data/songs.csv")
+
+
 def find_api_key(api_key: Optional[str] = None) -> str:
     """Claude key lookup order: explicit argument, shell ANTHROPIC_API_KEY, then .env file."""
     return (api_key or "").strip() or setting("ANTHROPIC_API_KEY")
@@ -291,10 +297,21 @@ def check_answer(answer: str, candidates: List[tuple], songs: List[Dict]) -> Lis
         if title.lower() not in allowed:
             problems.append(f'"{title}" is not one of the CANDIDATE SONGS.')
 
+    # Look for other catalog titles as whole words, outside the picks' own quoted titles:
+    # with real songs, short titles ("Ons", "Sweet") otherwise match inside "reasons" or
+    # inside a picked title like "Bitter Sweet Symphony". Candidates' artist names are
+    # skipped too ("Sleeping At Last" is not the song "At Last").
     lowered = answer.lower()
+    for title in picks:
+        lowered = lowered.replace(f'"{title.lower()}"', '""')
+    for song, _, _ in candidates:
+        lowered = lowered.replace(song["artist"].lower(), " ")
+    picked = {p.lower() for p in picks}
     for song in songs:
         title = song["title"].lower()
-        if title not in allowed and title in lowered and title not in {p.lower() for p in picks}:
+        if title in allowed or title in picked:
+            continue
+        if re.search(rf"(?<![\w']){re.escape(title)}(?![\w'])", lowered):
             problems.append(f'"{song["title"]}" is mentioned but was not retrieved as a candidate.')
     return problems
 

@@ -19,3 +19,6 @@ logs/
 
 # Secrets
 .env
+
+# Downloaded dataset used by src/build_catalog.py
+data/raw/

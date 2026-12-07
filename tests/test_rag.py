@@ -5,7 +5,7 @@ from types import SimpleNamespace
 from src.rag import ask, build_prefs, check_answer, load_knowledge_base, retrieve_notes
 from src.recommender import load_songs
 
-SONGS = load_songs("data/songs.csv")
+SONGS = load_songs("tests/fixtures/demo_songs.csv")
 KB = load_knowledge_base("data/knowledge_base.json")
 
 
@@ -119,3 +119,16 @@ def test_main_runs_a_request_offline(capsys):
     assert main(["--offline", "happy", "pop", "for", "the", "morning"]) == 0
     out = capsys.readouterr().out
     assert "Sunrise City" in out
+
+
+def test_check_answer_ignores_titles_inside_words_titles_and_artists():
+    songs = [
+        {"title": "Ons", "artist": "Huma"}, {"title": "Sweet", "artist": "X"}, {"title": "At Last", "artist": "Etta James"},
+        {"title": "Bitter Sweet Symphony", "artist": "The Verve"}, {"title": "You Are Enough", "artist": "Sleeping At Last"},
+    ]
+    candidates = [(songs[3], 1.0, ""), (songs[4], 1.0, "")]
+    answer = ('- "Bitter Sweet Symphony" by The Verve: good reasons to run.\n'
+              '- "You Are Enough" by Sleeping At Last: calm.')
+    assert check_answer(answer, candidates, songs) == []
+    assert check_answer(answer + "\nAlso try Sweet.", candidates, songs) == [
+        '"Sweet" is mentioned but was not retrieved as a candidate.']

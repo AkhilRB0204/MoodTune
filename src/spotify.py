@@ -268,9 +268,45 @@ def find_track(title: str, artist: str, config: Optional[SpotifyConfig] = None,
     return link
 
 
-def link_songs(songs: List[Dict], config: Optional[SpotifyConfig] = None) -> List[TrackLink]:
+def known_track(track_id: str, config: Optional[SpotifyConfig] = None, now: Optional[float] = None) -> TrackLink:
+    """Level 1 for a song whose Spotify ID is already in the catalog: link it directly, no
+    Search needed. The album art needs one GET /tracks/{id} call; if that fails the link still works."""
     config = config or load_config()
-    return [find_track(song["title"], song["artist"], config) for song in songs]
+    now = time.time() if now is None else now
+    url = f"https://open.spotify.com/track/{track_id}"
+    key = ("#id", track_id)
+    with _lock:
+        if key in _search_cache:
+            return _search_cache[key]
+    if not config.can_search:
+        return TrackLink(url=url, matched=True, track_id=track_id)
+    try:
+        status, track = 0, {}
+        for attempt in range(2):
+            token = get_app_token(config, now, force=attempt > 0)
+            status, track = http_request("GET", f"{API}/tracks/{quote(track_id, safe='')}",
+                                         headers={"Authorization": f"Bearer {token}"})
+            if status != 401:
+                break
+    except Exception as error:
+        logger.warning("Spotify track lookup failed for %s: %s", track_id, type(error).__name__)
+        return TrackLink(url=url, matched=True, track_id=track_id)
+    if status != 200:
+        logger.warning("Spotify track lookup failed for %s (HTTP %s)", track_id, status)
+        return TrackLink(url=url, matched=True, track_id=track_id)
+    images = track.get("album", {}).get("images", [])
+    link = TrackLink(url=track.get("external_urls", {}).get("spotify") or url, matched=True, track_id=track_id,
+                     image_url=images[0].get("url", "") if images else "")
+    with _lock:
+        _search_cache[key] = link
+    return link
+
+
+def link_songs(songs: List[Dict], config: Optional[SpotifyConfig] = None) -> List[TrackLink]:
+    """Level 1 for a list of songs: the catalog's Spotify ID when it has one, else Search."""
+    config = config or load_config()
+    return [known_track(song["spotify_id"], config) if song.get("spotify_id")
+            else find_track(song["title"], song["artist"], config) for song in songs]
 
 
 # ---------------------------------------------------------------- Level 2: Save to Spotify (PKCE)

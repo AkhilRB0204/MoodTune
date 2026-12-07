@@ -262,3 +262,33 @@ def test_tokens_are_never_logged(monkeypatch, caplog):
     spotify.save_playlist(spotify._with_expiry(user_token(), NOW), "chill", ["t1"], CONFIG, now=NOW)
     assert caplog.records  # the failure was logged ...
     assert "secret-app-token" not in caplog.text and "user-token" not in caplog.text  # ... without tokens
+
+
+# ---------------------------------------------------------------- Level 1: songs with a Spotify ID in the catalog
+
+def test_known_id_links_directly_and_fetches_art_without_search(monkeypatch):
+    fake = FakeSpotify(monkeypatch).add("POST", "/api/token", 200, app_token())
+    fake.add("GET", "/tracks/abc123", 200, track("abc123"))
+
+    links = spotify.link_songs([{"title": "Sunrise City", "artist": "Neon Echo", "spotify_id": "abc123"}], CONFIG)
+    again = spotify.known_track("abc123", CONFIG)  # cached
+
+    assert links[0].matched and links[0].track_id == "abc123"
+    assert links[0].url == "https://open.spotify.com/track/abc123"
+    assert links[0].image_url == "https://i.scdn.co/image/big" and again == links[0]
+    assert ("GET", "/search") not in fake.paths() and fake.paths().count(("GET", "/tracks/abc123")) == 1
+
+
+def test_known_id_still_links_when_spotify_fails_or_is_not_configured():
+    # conftest makes every HTTP call raise OSError
+    failed = spotify.known_track("abc123", CONFIG)
+    unconfigured = spotify.known_track("abc123", spotify.SpotifyConfig())
+    for link in (failed, unconfigured):
+        assert link.matched and link.track_id == "abc123" and link.image_url == ""
+        assert link.url == "https://open.spotify.com/track/abc123"
+
+
+def test_real_catalog_has_a_spotify_id_for_every_song():
+    from src.recommender import load_songs
+    songs = load_songs("data/songs.csv")
+    assert songs and all(len(s["spotify_id"]) == 22 for s in songs)

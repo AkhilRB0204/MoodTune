@@ -1,4 +1,8 @@
+from pathlib import Path
+
 import pytest
+
+DEMO_SONGS = str(Path(__file__).resolve().parent / "fixtures" / "demo_songs.csv")
 
 
 @pytest.fixture(autouse=True)
@@ -8,6 +12,8 @@ def offline_settings(monkeypatch, tmp_path):
     for name in ("ANTHROPIC_API_KEY", "VIBEMATCH_PROVIDER", "OLLAMA_MODEL"):
         monkeypatch.delenv(name, raising=False)
     monkeypatch.setenv("OLLAMA_URL", "http://127.0.0.1:9")
+    # Tests run on the 20 made-up songs, so they don't change when the real catalog is rebuilt.
+    monkeypatch.setenv("VIBEMATCH_SONGS", DEMO_SONGS)
     monkeypatch.setattr("src.rag.ENV_PATH", str(tmp_path / "missing.env"))
 
     # Spotify: no credentials, no st.secrets, empty caches, and no real HTTP.

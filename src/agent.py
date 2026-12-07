@@ -33,7 +33,7 @@ MAX_CORRECTIONS = 1  # how many times a failed final answer is sent back
 
 logger = logging.getLogger("vibematch.agent")
 
-AGENT_SYSTEM_PROMPT = """You are VibeMatch, a music recommendation agent for a small 20-song catalog. You can only learn about the catalog through your tools.
+AGENT_SYSTEM_PROMPT = """You are VibeMatch, a music recommendation agent for a fixed catalog of real songs. You can only learn about the catalog through your tools.
 
 Work in three phases:
 1. PLAN: decide what the listener needs (activity, mood, genre, energy).

@@ -24,11 +24,11 @@ from pathlib import Path
 # Works both as `python -m src.main` and `python src/main.py`.
 try:
     from src.agent import ask_agent
-    from src.rag import ask, check_api_key, load_knowledge_base, make_client
+    from src.rag import ask, check_api_key, load_knowledge_base, make_client, songs_path
     from src.recommender import load_songs, recommend_songs
 except ImportError:
     from agent import ask_agent
-    from rag import ask, check_api_key, load_knowledge_base, make_client
+    from rag import ask, check_api_key, load_knowledge_base, make_client, songs_path
     from recommender import load_songs, recommend_songs
 
 SOURCE_LABELS = {
@@ -38,7 +38,6 @@ SOURCE_LABELS = {
     "fallback": "fallback template",
 }
 
-SONGS_PATH = "data/songs.csv"
 KNOWLEDGE_BASE_PATH = "data/knowledge_base.json"
 LOG_PATH = Path("logs/vibematch.log")
 
@@ -159,7 +158,7 @@ def main(argv=None) -> int:
     setup_logging(args.verbose)
 
     try:
-        songs = load_songs(SONGS_PATH)
+        songs = load_songs(songs_path())
         knowledge_base = load_knowledge_base(KNOWLEDGE_BASE_PATH)
     except (OSError, ValueError, KeyError) as error:
         logger.error("Could not load data: %s", error)

@@ -7,7 +7,7 @@ from src.agent import MAX_STEPS, AgentState, ToolInputError, ask_agent, run_tool
 from src.rag import load_knowledge_base
 from src.recommender import load_songs
 
-SONGS = load_songs("data/songs.csv")
+SONGS = load_songs("tests/fixtures/demo_songs.csv")
 KB = load_knowledge_base("data/knowledge_base.json")
 
 

@@ -67,27 +67,27 @@
     "title": "About lofi",
     "tags": ["lofi", "lo-fi", "chillhop", "beats"],
     "prefs": {"genre": "lofi"},
-    "text": "Lofi is relaxed hip-hop-influenced instrumental music with soft drums and warm, slightly fuzzy textures. Often written 'lo-fi'. Tempo usually 70-90 BPM."
+    "text": "Lofi is relaxed hip-hop-influenced instrumental music with soft drums and warm, slightly fuzzy textures. Often written 'lo-fi'. Tempo usually 70-90 BPM. In this catalog the lofi songs come from Spotify's 'study' genre, so their mood is focused."
   },
   {
     "id": "genre-electronic",
-    "title": "About electronic styles (EDM, synthwave, trip hop, ambient)",
+    "title": "About electronic styles (EDM, house, synth pop, trip hop, ambient)",
     "tags": ["edm", "electronic", "synthwave", "synth", "trip", "ambient", "techno", "house", "80s", "retro"],
     "prefs": {},
-    "text": "EDM is high-energy dance music built around drops. Synthwave uses retro 80s synths and suits night drives. Trip hop is slow, dreamy and moody. Ambient is very calm and textural with little rhythm."
+    "text": "EDM and house are high-energy dance music built around a steady beat and drops. Synth pop uses 80s-style synthesizers (the catalog has no separate synthwave genre; synth pop is the closest). Trip hop is slow, dreamy and moody. Ambient is very calm and textural with little rhythm."
   },
   {
     "id": "genre-acoustic",
-    "title": "About acoustic styles (folk, country, bluegrass, classical)",
+    "title": "About acoustic styles (acoustic, folk, country, bluegrass, classical, piano)",
     "tags": ["acoustic", "folk", "country", "bluegrass", "classical", "piano", "guitar", "unplugged", "banjo"],
     "prefs": {"acousticness": 0.85},
-    "text": "Folk, country, bluegrass and classical are the most acoustic genres in the catalog. Bluegrass is fast and joyful, folk is intimate and often sad, classical is calm and peaceful."
+    "text": "Acoustic, folk, bluegrass, classical and piano are the most acoustic genres in the catalog; country varies. Bluegrass is fast and joyful, folk is intimate and often sad, classical and piano are calm."
   },
   {
     "id": "system-limits",
     "title": "Catalog limits",
-    "tags": ["kpop", "k-pop", "spanish", "latin", "new", "popular", "trending", "artist"],
+    "tags": ["new", "popular", "trending", "artist", "lyrics", "release", "romantic", "nostalgic"],
     "prefs": {},
-    "text": "The VibeMatch catalog has only 20 songs and one or two per genre. It cannot search by artist popularity, release date or lyrics, and genres not in the catalog (like k-pop) fall back to partial matches such as pop."
+    "text": "The VibeMatch catalog is a few hundred real songs from a public Spotify dataset, about ten of the most popular per genre in 30 genres. Its genre labels come from the dataset and are sometimes loose (a pop-rock hit can be filed under metal). It cannot search by artist, release date or lyrics, and has no newer songs. Moods come from energy and valence, so moods audio can't show (romantic, nostalgic) are not labelled; use mid energy and warm valence for romantic requests. Genres not in the catalog fall back to partial matches."
   }
 ]

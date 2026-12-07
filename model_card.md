@@ -18,7 +18,7 @@
 **Intended use:** classroom exploration. It's a way to see how a recommender turns data into a ranked list, and where that process goes wrong. It's also good for trying "what if" experiments with weights and profiles.
 
 **Not intended for:**
-- Real users or a real music app. The catalog is 20 songs, and about half of the values were made up with AI help.
+- Real users or a real music app. The catalog is now 300 real songs (see section 4), but it's a 2022 snapshot of popular tracks, and its moods come from a simple rule.
 - Making claims about what any real song or artist actually sounds like.
 - Judging music quality or popularity. A high score means "matches this profile," not "good song."
 - Any decision that matters to a person, like what gets promoted, paid, or played to an audience.
@@ -47,7 +47,26 @@ Every recommendation comes with its reasons, like "genre match (+2.00)" or "simi
 
 ## 4. Data  
 
-- **Size:** 20 songs in `data/songs.csv`. The starter file had 10; I added 10 more (songs 11–20) with AI help.
+### Current catalog: real songs
+
+- **Source:** `data/songs.csv` is built by `src/build_catalog.py` from the [Spotify Tracks Dataset](https://huggingface.co/datasets/maharshipandya/spotify-tracks-dataset) by Maharshi Pandya (Hugging Face, BSD license). Its audio features were collected from Spotify's Web API before Spotify stopped offering them to new apps in November 2024.
+- **Size:** 300 songs by default: the 10 most popular usable tracks in each of 30 genres. The size is adjustable with `--per-genre`.
+- **Grounding:** every number comes straight from the dataset. Nothing was written by hand or by AI.
+- **Genre:** the dataset's genre, renamed (Spotify's `study` genre, which is lo-fi beats, becomes `lofi`).
+- **Mood:** a fixed rule. Three genres name their mood directly (study → focused, sleep → peaceful, sad → sad); for everything else, energy and valence decide. The `mood_source` column records which one set it. The rule can produce 10 moods: sad 58, happy 54, moody 48, chill 36, peaceful 26, intense 22, relaxed 19, euphoric 16, angry 11 and focused 10. It never assigns romantic, nostalgic or confident, because audio features can't show them.
+- **Filtered out:** duplicates and re-releases, clips under 1 minute, loops over 10 minutes, spoken word, and white-noise or nature-sound tracks.
+
+**Limits of the real catalog:**
+- **Loose genre labels.** The genres are the dataset's own and sometimes loose: Bon Jovi is filed under metal, and Bad Bunny under reggae.
+- **Popularity bias.** Picking the most popular tracks favors mainstream hits, and the 2022 snapshot has nothing newer.
+- **Moods are estimates.** Valence and energy are Spotify's estimates, so the mood rule can disagree with listeners. For example, "Mr. Brightside" comes out *angry*.
+- **Spotify's terms.** Spotify's Developer Terms restrict reusing API data, so this catalog is for non-commercial coursework only.
+
+### Original catalog: 20 made-up songs (now the test fixture)
+
+The analysis in sections 5–7 was done on this catalog, which now lives in `tests/fixtures/demo_songs.csv`.
+
+- **Size:** 20 songs, originally in `data/songs.csv`. The starter file had 10; I added 10 more (songs 11–20) with AI help.
 - **Features per song:** title, artist, genre, mood, energy, tempo (BPM), valence (how happy it sounds), danceability, and acousticness. Except for tempo, the numbers run from 0 to 1.
 - **Used for scoring:** genre, mood, energy, valence and acousticness. I left out tempo and danceability because they rise and fall with energy, so they'd count the same thing twice.
 - **Coverage:** 17 genres (pop, lofi, rock, ambient, jazz, synthwave, indie pop, hip hop, folk, metal, r&b, classical, edm, country, bluegrass, trip hop, latin) and 16 moods (happy, chill, intense, relaxed, moody, focused, confident, sad, angry, romantic, peaceful, euphoric, nostalgic, joyful, dreamy, energetic).

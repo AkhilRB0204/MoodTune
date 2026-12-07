@@ -4,7 +4,8 @@ from src.evaluate import CASES, main, run_case, summarize
 from src.rag import load_knowledge_base
 from src.recommender import load_songs
 
-SONGS = load_songs("data/songs.csv")
+SONGS = load_songs("tests/fixtures/demo_songs.csv")
+REAL_SONGS = load_songs("data/songs.csv")
 KB = load_knowledge_base("data/knowledge_base.json")
 
 
@@ -28,3 +29,9 @@ def test_summary_counts_cases():
 def test_cli_prints_table(capsys):
     assert main(["--offline"]) == 0
     assert "| Case | Request |" in capsys.readouterr().out
+
+
+def test_offline_evaluation_passes_on_the_real_catalog():
+    rows = [run_case(case, REAL_SONGS, KB, client=None, agent=False) for case in CASES]
+    failed = [(r["id"], r["detail"]) for r in rows if not r["passed"]]
+    assert failed == []

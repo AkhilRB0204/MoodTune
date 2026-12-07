@@ -93,7 +93,7 @@ My version is a tiny, transparent piece of that picture. It is **purely content-
 ```mermaid
 flowchart LR
     A["INPUT<br/>User prefs dict<br/>genre, mood, energy,<br/>valence, acousticness"] --> C
-    B["data/songs.csv<br/>20 songs"] -->|load_songs| C
+    B["data/songs.csv<br/>real songs"] -->|load_songs| C
     C["PROCESS: the loop<br/>for each song:<br/>score_song(prefs, song)<br/>→ (score, reasons)"] --> D
     D["RANK<br/>sort by score (high → low)<br/>tie → closer energy first"] --> E
     E["OUTPUT<br/>Top K songs<br/>with score + explanation"]
@@ -275,6 +275,64 @@ Step 4: final answer passed check_answer()
 - Every step (notes retrieved, prefs built, candidates, each attempt and check result) is written to `logs/vibematch.log`. Add `-v` to also print it on screen.
 
 ---
+## Song Catalog: Real Songs
+
+VibeMatch originally used 20 made-up songs. `data/songs.csv` is now **300 real songs in 30 genres**, built by `src/build_catalog.py` from the [Spotify Tracks Dataset](https://huggingface.co/datasets/maharshipandya/spotify-tracks-dataset) by Maharshi Pandya (Hugging Face, BSD license). That dataset has about 114,000 tracks whose audio features (energy, valence, danceability, acousticness, tempo) were collected from Spotify's Web API before Spotify stopped giving those features to new apps in November 2024.
+
+**Nothing in the catalog is invented.** Every number comes straight from the dataset; the script only picks, relabels and rounds.
+
+| Column | Where it comes from |
+|---|---|
+| `title`, `artist` | The dataset. Several artists are joined with commas. |
+| `genre` | The dataset's genre, relabelled for VibeMatch (`hip-hop` → `hip hop`, `r-n-b` → `r&b`, and so on). Spotify's `study` genre, which is lo-fi beats, becomes `lofi`. |
+| `energy`, `valence`, `danceability`, `acousticness`, `tempo_bpm` | The dataset, rounded. |
+| `mood` | A fixed rule, explained below. |
+| `mood_source` | `genre` or `features`: which part of the rule set the mood. |
+| `spotify_id` | The dataset's track ID, so Spotify links work without searching. |
+
+**How a song's mood is set.** The dataset has no mood column, so the script combines two sources:
+
+1. **Genre, where the genre names the mood:** `study` → focused, `sleep` → peaceful, `sad` → sad. Spotify's `romance` genre (mostly classic Russian songs) and `happy` genre (happy hardcore) were checked by hand and left out, because their names don't describe their tracks.
+2. **Otherwise, energy and valence**, checked in this order:
+
+| Rule | Mood |
+|---|---|
+| energy ≥ 0.8 and valence < 0.35 | angry |
+| energy ≥ 0.75, valence ≥ 0.7 and danceability ≥ 0.65 | euphoric |
+| energy ≥ 0.75 and valence < 0.55 | intense |
+| energy ≥ 0.6 and valence ≥ 0.6 | happy |
+| energy ≥ 0.6 | moody |
+| valence < 0.3 | sad |
+| energy < 0.35 | peaceful |
+| valence ≥ 0.6 | relaxed |
+| anything else | chill |
+
+Moods that audio can't show (romantic, nostalgic, confident) are never assigned. A romantic request still works through the knowledge base's numeric targets (medium energy, warm valence) instead of a mood label.
+
+**Which songs are picked.** In each genre, the script takes the most popular tracks and skips:
+- tracks it has already used, including re-releases and the same track listed under another genre,
+- clips under 1 minute and loops over 10 minutes,
+- spoken word,
+- noise tracks (white noise, rain sounds and similar).
+
+The output is deterministic: the same dataset and options always give the same file.
+
+**Changing the size.** The catalog size is a setting, not a fixed number:
+
+```bash
+python -m src.build_catalog                    # downloads the dataset once (~20 MB, to data/raw/, git-ignored); 10 songs per genre
+python -m src.build_catalog --per-genre 25     # 750 songs
+```
+
+**Limits of this data:**
+- **Loose genre labels.** The genre labels are the dataset's own and are sometimes loose: Bon Jovi is filed under metal, and Bad Bunny under reggae.
+- **Snapshot.** The data is a snapshot from about 2022, so there are no newer songs.
+- **Spotify's estimates.** Valence and energy are Spotify's estimates. A rule built on them can disagree with a listener; for example, "Mr. Brightside" comes out *angry* (energy 0.92, valence 0.23).
+- **Spotify's terms.** The dataset's audio features came from Spotify's API. Spotify's Developer Terms limit reusing API data, so this catalog is for a non-commercial class project.
+
+**The original 20 songs** now live in `tests/fixtures/demo_songs.csv`, and the tests use them, so the tests don't change when the catalog is rebuilt. The sample outputs, profile demo and experiment results further down were recorded on those 20 songs. To reproduce them, add `VIBEMATCH_SONGS=tests/fixtures/demo_songs.csv` to `.env`, or put it in front of any command. The reliability evaluation passes 12/12 on both catalogs (offline, with all 11 answers grounded).
+
+---
 ## Spotify Integration (web page only)
 
 `src/spotify.py` connects the web page to Spotify in two levels. On Spotify, the app is called **MoodTune**. That name appears in the Spotify dashboard, on Spotify's login screen, in saved playlist names and in the not-allowlisted message. Everywhere else, the project is still VibeMatch. Spotify is only used for links and playlists. It does **not** supply song features: Spotify stopped giving new apps audio features (energy, valence and so on) in November 2024, so the scorer still uses `data/songs.csv`.
@@ -293,7 +351,7 @@ Rules:
 - **Caching.** Results (matches and confirmed non-matches) and the app token are cached in memory. The token is renewed shortly before it expires, or once after a `401`.
 - **Never breaks recommendations.** If Spotify isn't set up, a request fails, or the network is down, the song gets a search link. If Search returns `403` (not available for this app), the app stops calling it for an hour and uses search links.
 
-**The current catalog is fictional** (the 20 songs were written for VibeMatch 1.0), so today almost every song gets a search link and an empty Cover. Level 1 starts finding real tracks once the catalog contains real songs.
+**Songs with a Spotify ID skip Search.** Every song in the real catalog has a `spotify_id`, so Level 1 links straight to the track and makes one `GET /tracks/{id}` call per song for the album art. If that call fails, the link still works without the cover. Search is used only for songs without an ID, such as the 20 made-up test songs, which always get a search link.
 
 ### Level 2: Save to Spotify (invited testers only)
 
@@ -306,7 +364,7 @@ Under the songs table, **Save to Spotify** creates a private playlist named `Moo
 What happens when something goes wrong:
 
 - **Not an invited tester.** If Spotify answers `403`, the page shows *"Saving playlists is limited to invited testers while MoodTune is in Spotify's Development Mode"*. The Level 1 links in the table keep working.
-- **Nothing to save.** If none of the songs were found on Spotify, the button is hidden and the page says why. This is always the case with the current fictional catalog.
+- **Nothing to save.** If none of the songs were found on Spotify, the button is hidden and the page says why. This can't happen with the real catalog, but it always happens with the 20 made-up test songs.
 - **Cancelled, expired or reused login.** The page shows a message and asks the user to click Save to Spotify again. A login link works once and expires after 10 minutes.
 
 Privacy:
@@ -407,7 +465,7 @@ Run every command from the project folder (the app reads `data/` with relative p
    `streamlit run app.py` opens `http://localhost:8501` (a page on your own computer, not a public site). It has three tabs:
    - **Ask:** type a request, pick **RAG** or **Agent** mode and the AI model in the sidebar, and see the answer next to the retrieved notes, the targets used, the retrieved songs (with Spotify links) and the pipeline log. If Spotify is set up, invited testers also get a **Save to Spotify** button (see [Spotify Integration](#spotify-integration-web-page-only)).
    - **Profile demo:** the original VibeMatch 1.0 scorer on the 8 hand-written profiles.
-   - **Catalog:** the 20-song catalog.
+   - **Catalog:** the real-song catalog (see [Song Catalog](#song-catalog-real-songs)).
 
    You can paste an API key into the sidebar (used for that session only, never saved). Stop the server with `Ctrl+C`.
 
@@ -418,7 +476,7 @@ Run every command from the project folder (the app reads `data/` with relative p
    python -m src.evaluate            # reliability evaluation on the real model (add --agent, --offline, --no-notes, --save)
    ```
 
-   The 60 tests run offline: the AI model is replaced by a scripted fake client and every Spotify HTTP call is mocked, so no API key, Ollama, Spotify account or network is needed. `tests/test_spotify.py` covers a search match, an artist mismatch, the 403 and network fallbacks, caching, app and user token expiry, the PKCE login URL and callback, playlist creation, the 403 not-allowlisted message, and that tokens never appear in the logs. `tests/test_rag.py` covers retrieval, the output check, the retry, the fallbacks and the input guardrails. `tests/test_agent.py` covers the agent's plan/act/check loop, the correction round, the step limit, invalid tool inputs and the fallbacks. `tests/test_config.py` covers `.env` loading, provider selection and API key errors. `tests/test_app.py` loads the Streamlit page with Streamlit's `AppTest` and submits requests in offline mode. `tests/test_recommender.py` covers the original scorer. `tests/test_evaluate.py` checks that the evaluation runs and that the offline template answers pass every case.
+   The 70 tests run offline: the AI model is replaced by a scripted fake client and every Spotify HTTP call is mocked, so no API key, Ollama, Spotify account or network is needed. They use the 20 made-up songs in `tests/fixtures/demo_songs.csv`, plus a few checks that `data/songs.csv` is well-formed and passes the offline evaluation. `tests/test_build_catalog.py` covers the mood rule, the song filters, duplicates and the command line. `tests/test_spotify.py` covers a search match, an artist mismatch, the 403 and network fallbacks, caching, app and user token expiry, the PKCE login URL and callback, playlist creation, the 403 not-allowlisted message, and that tokens never appear in the logs. `tests/test_rag.py` covers retrieval, the output check, the retry, the fallbacks and the input guardrails. `tests/test_agent.py` covers the agent's plan/act/check loop, the correction round, the step limit, invalid tool inputs and the fallbacks. `tests/test_config.py` covers `.env` loading, provider selection and API key errors. `tests/test_app.py` loads the Streamlit page with Streamlit's `AppTest` and submits requests in offline mode. `tests/test_recommender.py` covers the original scorer. `tests/test_evaluate.py` checks that the evaluation runs and that the offline template answers pass every case.
 
 ---
 
@@ -910,7 +968,10 @@ Full per-run tables: [RAG, local model](evaluation/results_rag_qwen3-4b-instruct
 
 ## Limitations and Risks
 
-- **Tiny, uneven catalog.** It has 20 songs, and 14 of the 17 genres have exactly one song. After the first match, the list is often filler.
+- **Catalog labels come from someone else's data.** The real catalog's genres are the dataset's labels, which are sometimes loose. Its moods come from a rule on Spotify's energy and valence estimates, which can disagree with how a song feels. Romantic and nostalgic can't be labelled at all. See [Song Catalog](#song-catalog-real-songs).
+- **Popular songs only.** The catalog takes the most popular tracks in each genre from a 2022 snapshot, so it favors mainstream hits and has nothing newer.
+
+The next four points were measured on the original 20-song catalog. Its size made them worse (14 of 17 genres had one song), but the scorer still has the same weights:
 - **The same songs keep appearing.** Gym Hero shows up in 5 of the 8 profiles' top 5s because it's labeled pop, labeled intense, and is very high-energy.
 - **Fragile labels.** `lo-fi` doesn't match `lofi`, which costs all 2 genre points (with the same targets, the top score drops from 4.94 to 2.94). `k-pop` *does* match `pop`, but only by accident of spelling.
 - **Low-energy listeners are underserved.** Only 4 songs earn any energy points for a target of 0.1, compared with 10 for a target of 0.9.

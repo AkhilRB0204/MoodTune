@@ -17,7 +17,7 @@ os.chdir(ROOT)  # data/ and logs/ paths are relative to the project folder
 
 from src.agent import ask_agent  # noqa: E402
 from src.main import PROFILES, setup_logging  # noqa: E402
-from src.rag import ask, check_api_key, find_api_key, load_knowledge_base, make_client  # noqa: E402
+from src.rag import ask, check_api_key, find_api_key, load_knowledge_base, make_client, songs_path  # noqa: E402
 from src.recommender import load_songs, recommend_songs  # noqa: E402
 from src import spotify  # noqa: E402
 
@@ -39,8 +39,8 @@ setup_logging(verbose=False)
 
 
 @st.cache_data
-def load_data():
-    return load_songs("data/songs.csv"), load_knowledge_base("data/knowledge_base.json")
+def load_data(path: str):
+    return load_songs(path), load_knowledge_base("data/knowledge_base.json")
 
 
 @st.cache_data(ttl=30, show_spinner="Checking the AI model...")
@@ -150,7 +150,8 @@ def spotify_save_section(result, links, config):
 
 
 try:
-    songs, knowledge_base = load_data()
+    SONGS_FILE = songs_path()
+    songs, knowledge_base = load_data(SONGS_FILE)
 except (OSError, ValueError, KeyError) as error:
     st.error(f"Could not load data files: {error}")
     st.stop()
@@ -271,5 +272,7 @@ with tab_profiles:
 
 # ---------------------------------------------------------------- catalog
 with tab_catalog:
-    st.write(f"{len(songs)} songs in `data/songs.csv`.")
+    st.write(f"{len(songs)} songs in `{Path(SONGS_FILE).as_posix()}`. Real tracks from the Spotify Tracks Dataset "
+             "(Hugging Face, BSD license): every number comes from the dataset; `mood_source` says whether the "
+             "mood came from the genre or from energy and valence. Rebuild with `python -m src.build_catalog`.")
     st.dataframe(pd.DataFrame(songs), hide_index=True, width="stretch")
