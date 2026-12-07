@@ -1,5 +1,12 @@
 [
   {
+    "id": "genre-heavy",
+    "title": "About hardcore and other heavy styles",
+    "tags": ["hardcore", "metalcore", "deathcore", "screamo", "thrash", "nu-metal", "numetal", "mosh", "moshpit", "headbang", "headbanging"],
+    "prefs": {"mood": "angry", "energy": 0.92, "valence": 0.30, "acousticness": 0.05},
+    "text": "Hardcore, metalcore and screamo are not genres in this catalog. The closest songs are its metal and alt rock tracks with very high energy (above 0.85), almost no acoustic sound and dark, aggressive moods."
+  },
+  {
     "id": "activity-study",
     "title": "Music for studying and focus",
     "tags": ["study", "studying", "homework", "focus", "focused", "concentrate", "reading", "work", "coding", "exam"],

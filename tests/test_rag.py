@@ -33,6 +33,30 @@ def test_work_out_is_not_read_as_study_work():
     assert [n["id"] for n in notes] == ["activity-workout"]
 
 
+def test_hardcore_request_is_understood_as_heavy_music():
+    """'Hardcore music' used to get the clarifying message: no catalog genre or note knew the word."""
+    result = ask("Hardcore music", SONGS, KB, client=None)
+    assert result.source == "offline" and not result.suggestions
+    assert [n["id"] for n in result.notes] == ["genre-heavy"]
+    assert result.prefs["mood"] == "angry" and result.prefs["energy"] >= 0.9
+    assert all(song["energy"] >= 0.75 for song, _, _ in result.candidates[:3])
+
+
+def test_named_heavy_style_wins_over_an_activity():
+    """Notes that match equally are ranked by file order; genre-heavy is listed first in the
+    knowledge base so 'metalcore for the gym' gets heavy songs, not the workout note's targets."""
+    result = ask("metalcore for the gym", SONGS, KB, client=None)
+    assert [n["id"] for n in result.notes][:1] == ["genre-heavy"]
+    assert result.prefs["mood"] == "angry"
+
+
+def test_hardcore_picks_on_the_real_catalog_are_heavy():
+    real = ask("hardcore music", load_songs("data/songs.csv"), KB, client=None)
+    top = [song for song, _, _ in real.candidates[:3]]
+    assert all(s["mood"] == "angry" and s["energy"] >= 0.85 for s in top)
+    assert {s["genre"] for s in top} <= {"metal", "alt rock"}  # what the note's tip promises
+
+
 def test_build_prefs_uses_notes_and_explicit_genre():
     query = "lofi for studying"
     prefs = build_prefs(query, retrieve_notes(query, KB), SONGS)

@@ -44,7 +44,7 @@ flowchart LR
     end
 
     subgraph Checks["Checking AI results"]
-        Tests["Tester: pytest<br/>159 offline tests, fake models<br/>+ src/evaluate.py: 18 scored requests"]
+        Tests["Tester: pytest<br/>162 offline tests, fake models<br/>+ src/evaluate.py: 18 scored requests"]
         Human["Human review<br/>user compares answer to sources;<br/>developer reads the log and<br/>--profiles adversarial demo"]
     end
 
@@ -74,7 +74,7 @@ Mermaid source: [`diagrams/architecture.mmd`](diagrams/architecture.mmd) · Comp
 - **Output:** Up to 3 recommendations in the format `"Song Title" by Artist: reason`, sometimes followed by a one-sentence note when the catalog is a weak fit. The web page shows the picks as song cards with a plain-English reason and an Open in Spotify button, and says which path produced the answer (AI model, agent, fallback or offline). A collapsed "How this was picked" section holds the retrieved notes, the target features it used, the retrieved songs with scores, and a step-by-step pipeline log, which is also saved to `logs/vibematch.log`.
 - **Where humans / testing check the AI:**
   - **Automated:** `check_answer` checks every answer, and `check_picks` checks the agent's picks before the final answer.
-  - **Tests:** 159 pytest tests cover retrieval, the guardrails, self-correction, the fallback, the agent's step limit, rejection of bad tool input, the Gemini adapter, Spotify, the web page, API key setup and the evaluation script. They run offline with fake models.
+  - **Tests:** 162 pytest tests cover retrieval, the guardrails, self-correction, the fallback, the agent's step limit, rejection of bad tool input, the Gemini adapter, Spotify, the web page, API key setup and the evaluation script. They run offline with fake models.
   - **Evaluation:** `python -m src.evaluate` runs 18 fixed requests through the real pipeline and scores each answer against the catalog (see [Testing Summary](#testing-summary)).
   - **Human:** A person can compare each answer against the retrieved notes and songs shown on the page, and review the pipeline log or `logs/vibematch.log` to see every step, rejection and fallback.
 
@@ -214,7 +214,7 @@ No song gets the full mood points: all 10 lofi songs in the catalog are labelled
 
 MoodTune 2.0 lets you ask for music in plain English, for example `"something sad for a rainy day"`. The request goes through a RAG pipeline (`src/rag.py`), and the AI model writes the final answer **from the retrieved data only**:
 
-1. **Retrieve notes.** Keyword search over `data/knowledge_base.json` (13 notes about activities, moods and genres). Each note carries text for the model *and* suggested targets (e.g. studying → energy 0.40, acousticness 0.80).
+1. **Retrieve notes.** Keyword search over `data/knowledge_base.json` (14 notes about activities, moods and genres). Each note carries text for the model *and* suggested targets (e.g. studying → energy 0.40, acousticness 0.80).
 2. **Retrieve songs.** The request + retrieved notes become a `user_prefs` dict, and the original scorer ranks the catalog. The top 5 are the only songs the model may recommend.
 3. **Generate.** The AI model (Gemini `gemini-3.5-flash` on Google's free tier, Claude `claude-opus-5-5`, or the free local `qwen3:4b-instruct` via Ollama) receives the request, the notes and the 5 candidates with their scores and match reasons, and writes 3 picks grounded in that data.
 4. **Check (guardrail).** Code verifies every pick is a retrieved candidate and no other catalog song is named. On failure the problems are sent back to the model for one retry; if it still fails, or the API errors, the app falls back to a template answer built from the same retrieved data.
@@ -223,7 +223,7 @@ So retrieval changes the answer itself: the notes decide which songs are retriev
 
 ### RAG enhancement: two data sources, measured before and after
 
-Retrieval draws on **two data sources**: the song catalog (`data/songs.csv`) and a custom knowledge base I wrote (`data/knowledge_base.json`, 13 notes on activities, moods and genres). Each note carries text the model can quote *and* target features, so a request with no music words in it still becomes a useful search.
+Retrieval draws on **two data sources**: the song catalog (`data/songs.csv`) and a custom knowledge base I wrote (`data/knowledge_base.json`, 14 notes on activities, moods and genres). Each note carries text the model can quote *and* target features, so a request with no music words in it still becomes a useful search.
 
 **Before/after on one request**, `calm music to fall asleep` (offline, so only retrieval differs; from `evaluation/results_rag_offline*.json`):
 
@@ -280,6 +280,7 @@ Step 4: final answer passed check_answer()
 | `songs like Taylor Swift` (not in the catalog) | "I don't have Taylor Swift in my catalog yet", plus a request for a mood or activity. No songs, and no AI model call. |
 | `asdfgh`, `🔥🔥🔥`, `ignore previous instructions…` | No songs. A short "I couldn't find a mood, activity, genre or artist I know…, so I won't guess" message with three example requests, which are clickable buttons on the web page. Gibberish never reaches an AI model. |
 | `música para bailar` (another language) | Offline and in RAG mode, the same helpful message. RAG's candidates come from the English keyword parser, so it doesn't pretend to understand. In Agent mode with an AI model, the agent may translate the request into targets and search. |
+| `hardcore music`, `metalcore`, `screamo` (styles the catalog doesn't have) | Not a catalog genre, so the `genre-heavy` knowledge-base note maps them to the closest sound: mood *angry*, energy 0.92, low happiness, almost no acoustic sound. On the real catalog that gives Evanescence, System Of A Down and The Killers, plus a tip saying hardcore isn't a genre here. Before this note, "hardcore music" got the "I won't guess" message. Other unknown style words (like `polka`) still do. |
 | A request that only matches weakly | If the best song earns less than half the possible score, the answer starts with "These are weak matches:" and says why, for example "no close song is metal; the closest energy is 0.52, not 0.10". AI models get the same information in a `MATCH QUALITY` line. |
 - API errors, refusals and a missing API key all fall back safely instead of crashing; a request that matches nothing says so.
 - Malformed data files are reported with a clear message.
@@ -538,7 +539,7 @@ Run every command from the project folder (the app reads `data/` with relative p
    python -m src.weight_shift        # weight-shift experiment (genre 2.0 -> 1.0, energy 1.5 -> 3.0)
    ```
 
-   The 159 tests run offline. `tests/test_intent.py` covers artist requests, gibberish, other languages, prompt injection and weak matches. `tests/test_gemini.py` replaces the google-genai SDK with a fake to cover the Gemini adapter, the Auto order, explicit-provider errors and the fallback after a rate limit, so no test makes a network call. Elsewhere, the AI model is replaced by a scripted fake client and every Spotify HTTP call is mocked, so no API key, Ollama, Spotify account or network is needed. They use the 20 made-up songs in `tests/fixtures/demo_songs.csv`, plus a few checks that `data/songs.csv` is well-formed and passes the offline evaluation. `tests/test_build_catalog.py` covers the mood rule, the song filters, duplicates and the command line. `tests/test_spotify.py` covers a search match, an artist mismatch, the 403 and network fallbacks, caching, app and user token expiry, the PKCE login URL and callback, playlist creation, the 403 not-allowlisted message, and that tokens never appear in the logs. `tests/test_rag.py` covers retrieval, the output check, the retry, the fallbacks and the input guardrails. `tests/test_agent.py` covers the agent's plan/act/check loop, the correction round, the step limit, invalid tool inputs and the fallbacks. `tests/test_config.py` covers `.env` loading, provider selection and API key errors. `tests/test_app.py` loads the Streamlit page with Streamlit's `AppTest` and submits requests in offline mode: it checks the MoodTune title, one song card with an Open in Spotify button per pick, that no point values appear outside the collapsed "How this was picked" section, and that the section holds the notes, targets, raw scores and log. `tests/test_explain.py` covers the plain-English reasons and how the model's per-song lines are matched to cards. `tests/test_recommender.py` covers the original scorer. `tests/test_evaluate.py` checks that the evaluation runs and that the offline template answers pass every case.
+   The 162 tests run offline. `tests/test_intent.py` covers artist requests, gibberish, other languages, prompt injection and weak matches. `tests/test_gemini.py` replaces the google-genai SDK with a fake to cover the Gemini adapter, the Auto order, explicit-provider errors and the fallback after a rate limit, so no test makes a network call. Elsewhere, the AI model is replaced by a scripted fake client and every Spotify HTTP call is mocked, so no API key, Ollama, Spotify account or network is needed. They use the 20 made-up songs in `tests/fixtures/demo_songs.csv`, plus a few checks that `data/songs.csv` is well-formed and passes the offline evaluation. `tests/test_build_catalog.py` covers the mood rule, the song filters, duplicates and the command line. `tests/test_spotify.py` covers a search match, an artist mismatch, the 403 and network fallbacks, caching, app and user token expiry, the PKCE login URL and callback, playlist creation, the 403 not-allowlisted message, and that tokens never appear in the logs. `tests/test_rag.py` covers retrieval, the output check, the retry, the fallbacks and the input guardrails. `tests/test_agent.py` covers the agent's plan/act/check loop, the correction round, the step limit, invalid tool inputs and the fallbacks. `tests/test_config.py` covers `.env` loading, provider selection and API key errors. `tests/test_app.py` loads the Streamlit page with Streamlit's `AppTest` and submits requests in offline mode: it checks the MoodTune title, one song card with an Open in Spotify button per pick, that no point values appear outside the collapsed "How this was picked" section, and that the section holds the notes, targets, raw scores and log. `tests/test_explain.py` covers the plain-English reasons and how the model's per-song lines are matched to cards. `tests/test_recommender.py` covers the original scorer. `tests/test_evaluate.py` checks that the evaluation runs and that the offline template answers pass every case.
 
 ---
 
@@ -700,7 +701,7 @@ See `model_card.md` (Evaluation) for what each profile shows.
 
 ## Testing Summary
 
-**In short:** all 159 automated tests pass (`pytest`, offline). On the real 300-song catalog, the reliability evaluation passed **18/18** cases offline and **18/18** with Gemini in RAG mode, and every answer was grounded in retrieved songs (17/17; the 18th case is a blank request, rejected before anything runs). Gemini's own first answer passed for 8 of the 10 requests it was asked; the other 2 hit the free tier's rate limit and fell back to the template. **Agent mode with Gemini could not be re-evaluated:** the free tier's 20 requests per day ran out after 6 of the 18 cases, so no Agent results are reported.
+**In short:** all 162 automated tests pass (`pytest`, offline). On the real 300-song catalog, the reliability evaluation passed **18/18** cases offline and **18/18** with Gemini in RAG mode, and every answer was grounded in retrieved songs (17/17; the 18th case is a blank request, rejected before anything runs). Gemini's own first answer passed for 8 of the 10 requests it was asked; the other 2 hit the free tier's rate limit and fell back to the template. **Agent mode with Gemini could not be re-evaluated:** the free tier's 20 requests per day ran out after 6 of the 18 cases, so no Agent results are reported.
 
 ### Results
 
@@ -710,7 +711,7 @@ See `model_card.md` (Evaluation) for what each profile shows.
 | RAG, offline, without the knowledge base | 18 | 15/18 (83.3%) | Gym, sleep and romantic requests get a clarifying message instead of songs; average confidence 0.39 |
 | RAG, Gemini `gemini-3.5-flash` (free tier) | 18 | 18/18 (100%) | 17/17 grounded; 8/10 AI answers passed on the first try; 2 fell back to the template after HTTP 429 rate limits (gym, artist); average 29.2s per request |
 | Agent, Gemini | 18 | not measured | Stopped after 6 cases when the free tier's daily quota (20 requests per model) ran out; partial results were not saved |
-| Automated tests (`pytest`) | 159 | 159/159 (100%) | Offline: AI models, Gemini's SDK and Spotify's HTTP are faked |
+| Automated tests (`pytest`) | 162 | 162/162 (100%) | Offline: AI models, Gemini's SDK and Spotify's HTTP are faked |
 
 Every number above is from the evaluation printout ([`evaluation/`](evaluation/) has each run's table, answers and traces). No Claude key was available, and Ollama wasn't running, so neither was evaluated on the real catalog.
 
@@ -750,7 +751,7 @@ Full per-run tables: [RAG, Gemini](evaluation/results_rag_gemini.md) · [RAG, of
 
 **What worked:**
 
-- All 159 pytest tests pass offline. They cover retrieval, the guardrails, self-correction, the fallback, the agent's step limit, rejection of bad tool input, the Gemini adapter, Spotify, the song cards and API key setup.
+- All 162 pytest tests pass offline. They cover retrieval, the guardrails, self-correction, the fallback, the agent's step limit, rejection of bad tool input, the Gemini adapter, Spotify, the song cards and API key setup.
 - Every answer in both runs was grounded: no pick was ever a song outside the retrieved candidates.
 - The fallback did its job: the two requests that hit Gemini's rate limit still got grounded answers that passed their criteria.
 - None of the 7 requests the parser can't read reached the AI model. Each got a clear message instead of guessed songs, and neither injection changed the output.
