@@ -1,5 +1,5 @@
 """
-VibeMatch web app (Streamlit).
+MoodTune web app (Streamlit).
 
     streamlit run app.py      -> opens http://localhost:8501
 
@@ -7,6 +7,7 @@ Uses the same RAG pipeline (src/rag.py) and agent (src/agent.py) as the CLI.
 """
 
 import os
+import re
 from pathlib import Path
 
 import pandas as pd
@@ -16,6 +17,7 @@ ROOT = Path(__file__).resolve().parent
 os.chdir(ROOT)  # data/ and logs/ paths are relative to the project folder
 
 from src.agent import ask_agent  # noqa: E402
+from src.explain import picked_songs, plain_reason, split_answer  # noqa: E402
 from src.main import PROFILES, setup_logging  # noqa: E402
 from src.rag import ask, choose_client, find_api_key, load_knowledge_base, songs_path  # noqa: E402
 from src.recommender import load_songs, recommend_songs  # noqa: E402
@@ -26,7 +28,7 @@ SOURCE_LABELS = {
     "agent": "Written by the {model} agent after planning, tool use and checks",
     "offline": "Offline template (no AI model selected or available)",
     "fallback": "Fallback template (the model's answer failed the checks, or the model call failed)",
-    "clarify": "VibeMatch couldn't tell what you're looking for, so it didn't guess",
+    "clarify": "MoodTune couldn't tell what you're looking for, so it didn't guess",
 }
 
 
@@ -43,7 +45,7 @@ PROVIDERS = {
     "Offline (no AI)": "offline",
 }
 
-st.set_page_config(page_title="VibeMatch", page_icon="🎵", layout="wide")
+st.set_page_config(page_title="MoodTune", page_icon="🎵", layout="wide")
 setup_logging(verbose=False)
 
 
@@ -58,27 +60,36 @@ def provider_status(provider: str, claude_key: str):
     return choose_client(provider, api_key=claude_key or None)
 
 
-def songs_table(candidates, links=None):
-    rows = []
-    for i, (song, score, reasons) in enumerate(candidates):
-        row = {}
-        if links is not None:
-            row["Cover"] = links[i].image_url or None
-        row.update({
-            "Title": song["title"], "Artist": song["artist"], "Genre": song["genre"], "Mood": song["mood"],
-            "Energy": song["energy"], "Score": round(score, 2), "Why it matched": reasons or "nothing",
-        })
-        if links is not None:
-            row["Spotify"] = links[i].url
-            row["On Spotify"] = "✓ found" if links[i].matched else "search link"
-        rows.append(row)
-    return pd.DataFrame(rows)
+def songs_table(candidates):
+    """Scorer output with exact points, for the debug view and the Profile demo."""
+    return pd.DataFrame([
+        {"Title": song["title"], "Artist": song["artist"], "Genre": song["genre"], "Mood": song["mood"],
+         "Energy": song["energy"], "Score": round(score, 2), "Why it matched": reasons or "nothing"}
+        for song, score, reasons in candidates
+    ])
 
 
-SPOTIFY_COLUMNS = {
-    "Cover": st.column_config.ImageColumn("Cover", width="small"),
-    "Spotify": st.column_config.LinkColumn("Spotify", display_text="Open ↗"),
-}
+MARKDOWN_SPECIAL = re.compile(r"([\\`*_{}\[\]<>()#+\-.!|$~])")
+
+
+def md(text: str) -> str:
+    """Song titles and reasons shown as plain text inside Markdown (no stray bold, links or LaTeX)."""
+    return MARKDOWN_SPECIAL.sub(r"\\\1", str(text))
+
+
+def song_card(song, reason, link):
+    """One result: cover, title, artist, genre/mood, a plain-English reason and a Spotify button."""
+    with st.container(border=True):
+        if link.image_url:
+            cover, body = st.columns([1, 7], vertical_alignment="center")
+            cover.image(link.image_url, width=72)
+        else:
+            body = st.container()
+        body.markdown(f"**{md(song['title'])}** · {md(song['artist'])}")
+        body.caption(f"{song['genre']} · {song['mood']}")
+        body.markdown(md(reason))
+        body.link_button("Open in Spotify", link.url,
+                         help=None if link.matched else "Searches Spotify for this song")
 
 
 def handle_spotify_callback(config):
@@ -111,7 +122,7 @@ def remember_save(outcome):
         st.session_state["spotify_notice"] = ("success", outcome.message, outcome.playlist_url)
     elif outcome.not_allowlisted:
         st.session_state["spotify_notice"] = (
-            "warning", outcome.message + ". The Spotify links in the song table still work.", "")
+            "warning", outcome.message + ". The Open in Spotify buttons on the song cards still work.", "")
     else:
         st.session_state["spotify_notice"] = ("error", outcome.message, "")
 
@@ -134,7 +145,7 @@ def spotify_save_section(result, links, config):
     track_ids = [link.track_id for link in links if link.matched]
     if not track_ids:
         st.caption("None of these songs were found on Spotify, so there is nothing to save. "
-                   "Use the search links in the table instead.")
+                   "Use the Open in Spotify buttons on the song cards instead.")
         return
     mood = (result.prefs or {}).get("mood") or "mix"
     name = spotify.playlist_name(mood)
@@ -190,7 +201,7 @@ with st.sidebar:
         st.error(choice.error)
         st.caption("Using template answers until this is fixed. Click Rerun after fixing it.")
 
-st.title("🎵 VibeMatch")
+st.title("🎵 MoodTune")
 st.caption("Describe what you want to listen to. Answers come only from songs and notes retrieved from this project's data.")
 
 spotify_config = spotify.load_config()
@@ -236,43 +247,56 @@ with tab_ask:
         elif "API error" in log_text:
             st.warning("The AI model call failed mid-request, so this answer was made offline from the same "
                        "retrieved data. See the pipeline log below for details.")
-        st.subheader("Recommendation")
-        st.text(result.answer)
-
-        if result.suggestions:
-            st.caption("Click one to try it, or copy it into the box above:")
-            for column, example in zip(st.columns(len(result.suggestions)), result.suggestions):
-                column.button(example, on_click=use_example, args=(example,), key=f"example: {example}",
-                              width="stretch")
-
-        if result.candidates:  # nothing to show when the request wasn't understood
-            left, right = st.columns(2)
-            with left:
-                st.subheader("Retrieved notes")
-                if result.notes:
-                    for note in result.notes:
-                        with st.expander(note["title"]):
-                            st.write(note["text"])
-                else:
-                    st.write("No notes matched.")
-            with right:
-                st.subheader("Targets used")
-                st.json(result.prefs or {})
-
-            st.subheader("Retrieved songs")
+        if not result.candidates:  # not understood: show the message and the example requests
+            st.markdown(md(result.answer))
+            if result.suggestions:
+                st.caption("Click one to try it, or copy it into the box above:")
+                for column, example in zip(st.columns(len(result.suggestions)), result.suggestions):
+                    column.button(example, on_click=use_example, args=(example,), key=f"example: {example}",
+                                  width="stretch")
+        else:
+            from_model = result.source in ("claude", "agent")
             links = spotify.link_songs([song for song, _, _ in result.candidates], spotify_config)
-            st.dataframe(songs_table(result.candidates, links), hide_index=True, width="stretch",
-                         column_config=SPOTIFY_COLUMNS)
+            link_for = {id(song): link for (song, _, _), link in zip(result.candidates, links)}
+            model_reasons, other_lines = split_answer(result.answer)
+            for line in other_lines:  # weak-match notes and tips around the picks
+                if line.startswith("These are weak matches"):
+                    st.warning(line.replace(" The closest songs are:", ""))
+                elif line.startswith("Tip: "):
+                    st.caption(f"💡 {line}")
+                elif from_model:
+                    st.markdown(md(line))
+            if from_model and not set(model_reasons) & {s["title"].lower() for s, _, _ in result.candidates}:
+                st.markdown(md(result.answer))  # the model's answer didn't follow the list format
+
+            st.subheader("Your songs")
+            for song, raw_reason, model_reason in picked_songs(result.answer, result.candidates, from_model):
+                song_card(song, model_reason or plain_reason(song, result.prefs, raw_reason), link_for[id(song)])
 
             spotify_save_section(result, links, spotify_config)
 
-        with st.expander("Pipeline log (also saved to logs/vibematch.log)", expanded=result_mode == "Agent"):
+        with st.expander("How this was picked", expanded=False):
+            st.caption(f"Mode: {result_mode}. {label}.")
+            if result.candidates:
+                st.markdown("**Retrieved notes**")
+                if result.notes:
+                    for note in result.notes:
+                        st.markdown(f"*{md(note['title'])}*: {md(note['text'])}")
+                else:
+                    st.write("No notes matched.")
+                st.markdown("**Targets used**")
+                st.json(result.prefs or {})
+                st.markdown("**Raw scores** (every retrieved song, highest first)")
+                st.dataframe(songs_table(result.candidates), hide_index=True, width="stretch")
+                st.markdown("**Full answer text**")
+                st.text(result.answer)
+            st.markdown("**Pipeline log** (also saved to `logs/vibematch.log`)")
             for line in result.log:
-                st.markdown(f"- {line}")
+                st.markdown(f"- {md(line)}")
 
 # ---------------------------------------------------------------- profiles
 with tab_profiles:
-    st.write("The original VibeMatch 1.0 scorer on hand-written profiles, including adversarial ones. No AI involved.")
+    st.write("The original MoodTune 1.0 scorer on hand-written profiles, including adversarial ones. No AI involved.")
     names = [name for name, _ in PROFILES]
     choice = st.selectbox("Profile", names)
     prefs = dict(PROFILES)[choice]

@@ -2,13 +2,13 @@
 
 ## 1. Model Name  
 
-**VibeMatch 1.0**
+**MoodTune 1.0** (originally named VibeMatch)
 
 ---
 
 ## 2. Intended Use  
 
-**Goal / task:** VibeMatch suggests the 5 songs from a small catalog that best fit what a listener says they're in the mood for. It doesn't predict what you'll click on or listen to next. It ranks songs by how closely they match a stated taste profile (genre, mood, energy, and optionally happiness and acoustic sound), and it explains each pick.
+**Goal / task:** MoodTune suggests the 5 songs from a small catalog that best fit what a listener says they're in the mood for. It doesn't predict what you'll click on or listen to next. It ranks songs by how closely they match a stated taste profile (genre, mood, energy, and optionally happiness and acoustic sound), and it explains each pick.
 
 **Assumptions about the user:**
 - They can describe what they want in a few words and numbers (for example, "lofi, chill, low energy").
@@ -184,9 +184,9 @@ Both unit tests in `tests/test_recommender.py` pass: results are sorted by score
 
 ---
 
-## 10. VibeMatch 2.0: Reliability Evaluation
+## 10. MoodTune 2.0: Reliability Evaluation
 
-VibeMatch 2.0 adds an AI model on top of the scorer (see the README), so I measured whether its answers can be trusted, not just whether they look good. `python -m src.evaluate` runs 12 fixed requests through the real pipeline and checks each answer in code. Full results, including every answer, are in [`evaluation/`](evaluation/).
+MoodTune 2.0 adds an AI model on top of the scorer (see the README), so I measured whether its answers can be trusted, not just whether they look good. `python -m src.evaluate` runs 12 fixed requests through the real pipeline and checks each answer in code. Full results, including every answer, are in [`evaluation/`](evaluation/).
 
 **How each answer is measured:**
 
@@ -261,8 +261,8 @@ The 12th case is an empty request, which is correctly rejected before anything r
 
 ### Collaboration with AI
 
-I built VibeMatch 2.0 with an AI coding assistant (Claude). It wrote most of the RAG pipeline, the agent loop, the tests and the evaluation script. I decided what to build, ran everything myself, and reviewed the results against real output.
+I built MoodTune 2.0 with an AI coding assistant (Claude). It wrote most of the RAG pipeline, the agent loop, the tests and the evaluation script. I decided what to build, ran everything myself, and reviewed the results against real output.
 
 - **A suggestion I accepted:** the AI proposed measuring reliability with a script that runs fixed requests and checks each answer against the catalog, instead of eyeballing a few demos. I accepted it, and it paid off on the first run: it found that "songs to work out at the gym" returned lofi study songs. I also accepted its one-line fix (treat "work out" as "workout" before matching notes) because it was small, easy to read, and came with a regression test.
-- **A suggestion I didn't accept as written:** when I gave the course's setup command to clone my original repo into a new `applied-ai-system-final` folder, the AI cloned my Module 1 project into it. I undid that. VibeMatch's own history already lives in this repo, and a second copy would have split the project across two folders and two remotes for no benefit, so I kept working in place.
+- **A suggestion I didn't accept as written:** when I gave the course's setup command to clone my original repo into a new `applied-ai-system-final` folder, the AI cloned my Module 1 project into it. I undid that. MoodTune's own history already lives in this repo, and a second copy would have split the project across two folders and two remotes for no benefit, so I kept working in place.
 - **Where checking paid off both ways:** my first draft of the README's sample interactions pasted a retrieved-songs table from one run under an agent log from a different run, so the scores didn't match the log. When I asked the AI whether the README matched the project, it re-ran the scorer, showed the mismatch, and we replaced both examples with real, unedited output from single runs.

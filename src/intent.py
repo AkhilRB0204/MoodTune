@@ -1,5 +1,5 @@
 """
-Understanding what kind of request VibeMatch received, before any song is ranked.
+Understanding what kind of request MoodTune received, before any song is ranked.
 
     parse_artist_request  "songs like X", "music like X", "X vibes", "songs by X" -> "X"
     match_artist          fuzzy match (difflib) of "X" against the catalog's artists

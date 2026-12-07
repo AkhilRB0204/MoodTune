@@ -1,5 +1,5 @@
 """
-Retrieval-Augmented Generation (RAG) layer for VibeMatch.
+Retrieval-Augmented Generation (RAG) layer for MoodTune.
 
 A free-text request such as "chill music for studying late at night" goes
 through four steps:
@@ -38,13 +38,14 @@ WEAK_MATCH = 0.5  # below this match confidence, answers say the match is weak a
 
 logger = logging.getLogger("vibematch.rag")
 
-SYSTEM_PROMPT = """You are VibeMatch, a music recommendation assistant for a fixed catalog of real songs.
+SYSTEM_PROMPT = """You are MoodTune, a music recommendation assistant for a fixed catalog of real songs.
 
 You will receive the listener's request, background NOTES retrieved from a music knowledge base, and CANDIDATE SONGS retrieved from the catalog (with their scores and the reasons they matched).
 
 Rules:
 - Recommend 3 songs, chosen ONLY from CANDIDATE SONGS. Never mention any other song or artist.
 - Format each pick on its own line exactly like: - "Song Title" by Artist: one sentence on why it fits.
+- Write each reason in plain English for a listener: describe the mood, energy and sound in words (calm, upbeat, acoustic, slow tempo) and never quote scores or feature numbers such as 0.36.
 - Ground your reasons in the song data and NOTES (genre, mood, energy, acousticness). Do not invent facts about the songs.
 - If the candidates are a weak fit for the request (see MATCH QUALITY), say so honestly in one sentence after the list.
 - Keep the whole answer under 120 words. Plain text, no headings.

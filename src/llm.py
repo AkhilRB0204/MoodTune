@@ -262,8 +262,12 @@ class GeminiClient:
             max_output_tokens=min(max_tokens, 1024),
             temperature=0.2,
         )
-        if self.model.startswith("gemini-2"):  # answer directly, fewer tokens; newer lite models reject budget 0
+        # Answer directly: thinking tokens count against max_output_tokens and cut answers short.
+        # Gemini 2.x turns thinking off with budget 0; newer models reject that and take a level.
+        if self.model.startswith("gemini-2"):
             config.thinking_config = types.ThinkingConfig(thinking_budget=0)
+        else:
+            config.thinking_config = types.ThinkingConfig(thinking_level="minimal")
         if tools:
             config.tools = [types.Tool(function_declarations=[
                 types.FunctionDeclaration(name=t["name"], description=t["description"],

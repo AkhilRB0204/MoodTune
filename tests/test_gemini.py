@@ -69,7 +69,7 @@ def test_text_answer_becomes_end_turn_and_system_prompt_is_passed():
     call = sdk.calls[0]
     assert call["model"] == "gemini-3.5-flash"
     assert call["config"].system_instruction == rag.SYSTEM_PROMPT
-    assert call["config"].thinking_config is None  # newer models reject thinking_budget=0
+    assert call["config"].thinking_config.thinking_level == "MINIMAL"  # thinking would eat the token limit
     assert "<request>" in call["contents"][0].parts[0].text
     assert client.display_name.startswith("Gemini (gemini-3.5-flash")
 

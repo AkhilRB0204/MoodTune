@@ -1,5 +1,5 @@
 """
-Spotify integration for VibeMatch, in two levels.
+Spotify integration for MoodTune, in two levels.
 
 Level 1 (every visitor): link each recommended song to Spotify.
     Uses the Client Credentials flow (app-only token, no user login) and the

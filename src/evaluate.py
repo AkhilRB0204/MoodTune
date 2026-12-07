@@ -1,5 +1,5 @@
 """
-VibeMatch reliability evaluation.
+MoodTune reliability evaluation.
 
     python -m src.evaluate               # RAG mode, with whatever AI model is configured
     python -m src.evaluate --agent       # agent mode
@@ -234,7 +234,7 @@ def to_traces(rows: List[Dict], label: str) -> str:
 
 
 def main(argv: Optional[List[str]] = None) -> int:
-    parser = argparse.ArgumentParser(description="Measure VibeMatch's reliability on fixed test requests.")
+    parser = argparse.ArgumentParser(description="Measure MoodTune's reliability on fixed test requests.")
     parser.add_argument("--agent", action="store_true", help="evaluate agent mode instead of RAG")
     parser.add_argument("--offline", action="store_true", help="no AI model; evaluate the template answers")
     parser.add_argument("--no-notes", action="store_true",

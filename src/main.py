@@ -1,5 +1,5 @@
 """
-VibeMatch command-line app.
+MoodTune command-line app.
 
     python -m src.main "chill music for studying"   # ask in plain English (RAG)
     python -m src.main                              # interactive: keep asking
@@ -149,7 +149,7 @@ def run_request(query: str, songs: list, knowledge_base: list, client, agent: bo
 
 
 def main(argv=None) -> int:
-    parser = argparse.ArgumentParser(description="VibeMatch music recommender")
+    parser = argparse.ArgumentParser(description="MoodTune music recommender")
     parser.add_argument("request", nargs="*", help="what you want to listen to, in plain English")
     parser.add_argument("--profiles", action="store_true", help="run the original 8-profile demo")
     parser.add_argument("--agent", action="store_true", help="agentic mode: the model plans, calls tools, checks picks")

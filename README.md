@@ -1,18 +1,18 @@
-# 🎵 VibeMatch 2.0
+# 🎵 MoodTune 2.0
 
 > A music recommender that turns plain-English requests into song picks grounded in its own data, using RAG and an agent that plans, searches and checks its answers.
 
 ## Original Project
 
-**Original project:** VibeMatch 1.0, the Module 3 Music Recommender Simulation. Its code is the earlier history of this repo: [AkhilRB0204/applied-ai-system-project](https://github.com/AkhilRB0204/applied-ai-system-project).
+**Original project:** MoodTune 1.0 (originally named VibeMatch), the Module 3 Music Recommender Simulation. Its code is the earlier history of this repo: [AkhilRB0204/applied-ai-system-project](https://github.com/AkhilRB0204/applied-ai-system-project).
 
-VibeMatch 1.0 is a small, CLI-first, content-based music recommender. It loads a 20-song catalog from `data/songs.csv`, scores every song against a user's taste profile (genre, mood, energy, and optionally valence and acousticness), and prints the top 5 with a short reason for every point a song earned. I stress-tested it with 8 profiles, including four adversarial ones, ran a weight-shift experiment, and documented the biases I found in [`model_card.md`](model_card.md).
+MoodTune 1.0 is a small, CLI-first, content-based music recommender. It loads a 20-song catalog from `data/songs.csv`, scores every song against a user's taste profile (genre, mood, energy, and optionally valence and acousticness), and prints the top 5 with a short reason for every point a song earned. I stress-tested it with 8 profiles, including four adversarial ones, ran a weight-shift experiment, and documented the biases I found in [`model_card.md`](model_card.md).
 
 ## Summary
 
-VibeMatch 2.0 adds **Retrieval-Augmented Generation**: you describe what you want in plain English, and an AI model (Claude, or a free local model through Ollama) writes recommendations grounded in songs and notes retrieved from the project's own data (see [AI Feature](#ai-feature-retrieval-augmented-generation-vibematch-20)). It also adds an **agentic workflow**: with `--agent`, the model turns a vague request into good search settings itself, calls retrieval tools, and checks its picks before answering, instead of relying on fixed keyword rules (see [Agentic Workflow](#ai-feature-agentic-workflow---agent)).
+MoodTune 2.0 adds **Retrieval-Augmented Generation**: you describe what you want in plain English, and an AI model (Claude, or a free local model through Ollama) writes recommendations grounded in songs and notes retrieved from the project's own data (see [AI Feature](#ai-feature-retrieval-augmented-generation-moodtune-20)). It also adds an **agentic workflow**: with `--agent`, the model turns a vague request into good search settings itself, calls retrieval tools, and checks its picks before answering, instead of relying on fixed keyword rules (see [Agentic Workflow](#ai-feature-agentic-workflow---agent)).
 
-This matters because a plain recommender needs exact labels like `genre=lofi`, while people actually ask for things like "something for a rainy day." VibeMatch 2.0 accepts natural requests but never invents songs: every pick is checked against what was retrieved, and if the AI fails, the app still answers from the data.
+This matters because a plain recommender needs exact labels like `genre=lofi`, while people actually ask for things like "something for a rainy day." MoodTune 2.0 accepts natural requests but never invents songs: every pick is checked against what was retrieved, and if the AI fails, the app still answers from the data.
 
 ## Architecture Overview
 
@@ -71,7 +71,7 @@ Mermaid source: [`diagrams/architecture.mmd`](diagrams/architecture.mmd) · Comp
 
 - **Input:** A plain-English music request typed into the Streamlit app or the command line, e.g. "chill music for studying."
 - **Process:** First, a guardrail rejects empty requests and cuts anything over 300 characters. The retriever pulls the most relevant notes from `data/knowledge_base.json` and uses them, plus the request, to rank the songs in `data/songs.csv`. The AI model writes 3 picks using only the retrieved notes and songs. An evaluator (`check_answer`) rejects any pick that wasn't retrieved, any other catalog song named in the answer, a wrong format, or an answer over 160 words. If the answer fails, the model gets one chance to fix it. In **agent mode** (a separate mode, chosen with `--agent` or the Agent option in the app), the model instead plans each step and calls tools to search the notes, find songs and check its picks with `check_picks` before answering, with a limit of 8 steps. If the model fails, the API returns an error, or no model is available, the system falls back to a template answer built from the same retrieved data.
-- **Output:** Up to 3 recommendations in the format `"Song Title" by Artist: reason`, sometimes followed by a one-sentence note when the catalog is a weak fit. The app also shows which path produced the answer (AI model, agent, fallback or offline), the retrieved notes, the target features it used, the retrieved songs with scores, and a step-by-step pipeline log, which is also saved to `logs/vibematch.log`.
+- **Output:** Up to 3 recommendations in the format `"Song Title" by Artist: reason`, sometimes followed by a one-sentence note when the catalog is a weak fit. The web page shows the picks as song cards with a plain-English reason and an Open in Spotify button, and says which path produced the answer (AI model, agent, fallback or offline). A collapsed "How this was picked" section holds the retrieved notes, the target features it used, the retrieved songs with scores, and a step-by-step pipeline log, which is also saved to `logs/vibematch.log`.
 - **Where humans / testing check the AI:**
   - **Automated:** `check_answer` checks every answer, and `check_picks` checks the agent's picks before the final answer.
   - **Tests:** 42 pytest tests cover retrieval, the guardrails, self-correction, the fallback, the agent's step limit, rejection of bad tool input, API key setup and the evaluation script. They run offline with a fake model.
@@ -80,7 +80,7 @@ Mermaid source: [`diagrams/architecture.mmd`](diagrams/architecture.mmd) · Comp
 
 ---
 
-## How the Scorer Works (VibeMatch 1.0)
+## How the Scorer Works (MoodTune 1.0)
 
 ### How real-world recommenders work, and what mine prioritizes
 
@@ -208,9 +208,9 @@ For the study profile above:
 - **Context and lyrics are invisible.** The system can't tell *why* someone is listening (studying vs. relaxing) or what a song is about. A song with sad lyrics over a happy-sounding track still scores as happy.
 
 ---
-## AI Feature: Retrieval-Augmented Generation (VibeMatch 2.0)
+## AI Feature: Retrieval-Augmented Generation (MoodTune 2.0)
 
-VibeMatch 2.0 lets you ask for music in plain English, for example `"something sad for a rainy day"`. The request goes through a RAG pipeline (`src/rag.py`), and the AI model writes the final answer **from the retrieved data only**:
+MoodTune 2.0 lets you ask for music in plain English, for example `"something sad for a rainy day"`. The request goes through a RAG pipeline (`src/rag.py`), and the AI model writes the final answer **from the retrieved data only**:
 
 1. **Retrieve notes.** Keyword search over `data/knowledge_base.json` (13 notes about activities, moods and genres). Each note carries text for the model *and* suggested targets (e.g. studying → energy 0.40, acousticness 0.80).
 2. **Retrieve songs.** The request + retrieved notes become a `user_prefs` dict, and the original scorer ranks the catalog. The top 5 are the only songs the model may recommend.
@@ -287,14 +287,14 @@ Step 4: final answer passed check_answer()
 ---
 ## Song Catalog: Real Songs
 
-VibeMatch originally used 20 made-up songs. `data/songs.csv` is now **300 real songs in 28 genres** (10 from each of 30 dataset genres), built by `src/build_catalog.py` from the [Spotify Tracks Dataset](https://huggingface.co/datasets/maharshipandya/spotify-tracks-dataset) by Maharshi Pandya (Hugging Face, BSD license). That dataset has about 114,000 tracks whose audio features (energy, valence, danceability, acousticness, tempo) were collected from Spotify's Web API before Spotify stopped giving those features to new apps in November 2024.
+MoodTune originally used 20 made-up songs. `data/songs.csv` is now **300 real songs in 28 genres** (10 from each of 30 dataset genres), built by `src/build_catalog.py` from the [Spotify Tracks Dataset](https://huggingface.co/datasets/maharshipandya/spotify-tracks-dataset) by Maharshi Pandya (Hugging Face, BSD license). That dataset has about 114,000 tracks whose audio features (energy, valence, danceability, acousticness, tempo) were collected from Spotify's Web API before Spotify stopped giving those features to new apps in November 2024.
 
 **Nothing in the catalog is invented.** Every number comes straight from the dataset; the script only picks, relabels and rounds.
 
 | Column | Where it comes from |
 |---|---|
 | `title`, `artist` | The dataset. Several artists are joined with commas. |
-| `genre` | The dataset's genre, relabelled for VibeMatch (`hip-hop` → `hip hop`, `r-n-b` → `r&b`, and so on). Spotify's `study` genre, which is lo-fi beats, becomes `lofi`. The dataset's `sad`, `sleep` and `chill` "genres" describe a mood, not a style, so they never appear as genres. Instead, their tracks get the real genre they're also listed under in the dataset (for example `pop` or `soul`). If there's no such genre, they get a fallback: `sleep` → `ambient`; `sad` and `chill` → `other`. |
+| `genre` | The dataset's genre, relabelled for MoodTune (`hip-hop` → `hip hop`, `r-n-b` → `r&b`, and so on). Spotify's `study` genre, which is lo-fi beats, becomes `lofi`. The dataset's `sad`, `sleep` and `chill` "genres" describe a mood, not a style, so they never appear as genres. Instead, their tracks get the real genre they're also listed under in the dataset (for example `pop` or `soul`). If there's no such genre, they get a fallback: `sleep` → `ambient`; `sad` and `chill` → `other`. |
 | `energy`, `valence`, `danceability`, `acousticness`, `tempo_bpm` | The dataset, rounded. |
 | `mood` | A fixed rule, explained below. |
 | `mood_source` | `genre` or `features`: whether the dataset genre or the audio features set the mood. |
@@ -374,15 +374,14 @@ python -m src.build_catalog --per-genre 25     # 750 songs
 ---
 ## Spotify Integration (web page only)
 
-`src/spotify.py` connects the web page to Spotify in two levels. On Spotify, the app is called **MoodTune**. That name appears in the Spotify dashboard, on Spotify's login screen, in saved playlist names and in the not-allowlisted message. Everywhere else, the project is still VibeMatch. Spotify is only used for links and playlists. It does **not** supply song features: Spotify stopped giving new apps audio features (energy, valence and so on) in November 2024, so the scorer still uses `data/songs.csv`.
+`src/spotify.py` connects the web page to Spotify in two levels. The app is called **MoodTune** on Spotify too: in the Spotify dashboard, on Spotify's login screen, in saved playlist names and in the not-allowlisted message. Spotify is only used for links and playlists. It does **not** supply song features: Spotify stopped giving new apps audio features (energy, valence and so on) in November 2024, so the scorer still uses `data/songs.csv`.
 
 ### Level 1: Spotify links for every visitor
 
-For each recommended song, the app looks the song up with Spotify's Search API (`type=track`, `limit=1`, searching by title and artist) using the **Client Credentials** flow, an app-only login with no user involved. The **Retrieved songs** table then shows:
+For each recommended song, the app looks the song up with Spotify's Search API (`type=track`, `limit=1`, searching by title and artist) using the **Client Credentials** flow, an app-only login with no user involved. Each song card then shows:
 
 - **Cover:** the album art, when a match is found.
-- **Spotify:** a link to the track, or to an `open.spotify.com/search/...` page when there is no match.
-- **On Spotify:** `✓ found` or `search link`.
+- **Open in Spotify:** a button that opens the track, or an `open.spotify.com/search/...` page when there is no match (its tooltip then says it searches).
 
 Rules:
 
@@ -394,15 +393,15 @@ Rules:
 
 ### Level 2: Save to Spotify (invited testers only)
 
-Under the songs table, **Save to Spotify** creates a private playlist named `MoodTune: <mood>` (for example `MoodTune: Chill`, with the description "Recommended by MoodTune") containing the songs Level 1 found on Spotify:
+Under the song cards, **Save to Spotify** creates a private playlist named `MoodTune: <mood>` (for example `MoodTune: Chill`, with the description "Recommended by MoodTune") containing the songs Level 1 found on Spotify:
 
-1. The button opens Spotify's login page in a new tab. It uses the **Authorization Code with PKCE** flow with only the `playlist-modify-private` scope, so VibeMatch can create and edit private playlists and can't see anything else in the account. PKCE needs no client secret in the browser.
+1. The button opens Spotify's login page in a new tab. It uses the **Authorization Code with PKCE** flow with only the `playlist-modify-private` scope, so MoodTune can create and edit private playlists and can't see anything else in the account. PKCE needs no client secret in the browser.
 2. Spotify sends the user back to the app (`SPOTIFY_REDIRECT_URI`). The app exchanges the code for a token, creates the playlist (`POST /me/playlists`), adds the tracks (`POST /playlists/{id}/items`) and shows a link to it.
 3. Later saves in the same browser tab reuse the login, renewing it when it expires.
 
 What happens when something goes wrong:
 
-- **Not an invited tester.** If Spotify answers `403`, the page shows *"Saving playlists is limited to invited testers while MoodTune is in Spotify's Development Mode"*. The Level 1 links in the table keep working.
+- **Not an invited tester.** If Spotify answers `403`, the page shows *"Saving playlists is limited to invited testers while MoodTune is in Spotify's Development Mode"*. The Open in Spotify buttons on the song cards keep working.
 - **Nothing to save.** If none of the songs were found on Spotify, the button is hidden and the page says why. This can't happen with the real catalog, but it always happens with the 20 made-up test songs.
 - **Cancelled, expired or reused login.** The page shows a message and asks the user to click Save to Spotify again. A login link works once and expires after 10 minutes.
 
@@ -413,12 +412,12 @@ Privacy:
 
 ### Spotify Development Mode limits
 
-New Spotify apps run in **Development Mode**, and VibeMatch is designed around its limits:
+New Spotify apps run in **Development Mode**, and MoodTune is designed around its limits:
 
 - **5 users.** At most 5 Spotify users can use Level 2, and the app owner must add each one by email under **User Management** in the Spotify dashboard. Everyone else gets the 403 message above.
 - **Premium.** The app owner needs a Spotify Premium account.
 - **No Extended Quota.** Spotify grants Extended Quota (no user limit) only to organizations, not individual developers, so this limit is permanent for this project.
-- **Search results.** Search returns at most 10 results per request. VibeMatch asks for 1.
+- **Search results.** Search returns at most 10 results per request. MoodTune asks for 1.
 
 ### Setting it up
 
@@ -507,9 +506,9 @@ Run every command from the project folder (the app reads `data/` with relative p
    - **No `export` needed.** The command line and the web page both load `.env` automatically.
    - **Claude keys** come from https://platform.claude.com → **API Keys**. A claude.ai login or subscription doesn't work, and new accounts may need credits under **Billing**.
    - **Gemini model.** The default is `gemini-3.5-flash`. Google has closed `gemini-2.5-flash` to new keys, which get a 404 from it.
-   - **Gemini free tier.** Its limits are small (a few requests per minute), and Google may use free-tier prompts to improve its products. VibeMatch sends only your request text and the retrieved catalog data.
+   - **Gemini free tier.** Its limits are small (a few requests per minute), and Google may use free-tier prompts to improve its products. MoodTune sends only your request text and the retrieved catalog data.
 
-   **If a model fails partway through a request** (rate limit, network error, bad reply), VibeMatch answers from the same retrieved data with the offline template. The page says so, for example "Gemini (gemini-3.5-flash, free tier) hit its rate limit mid-request, so this answer was made offline…", and the step is recorded in the pipeline log.
+   **If a model fails partway through a request** (rate limit, network error, bad reply), MoodTune answers from the same retrieved data with the offline template. The page says so, for example "Gemini (gemini-3.5-flash, free tier) hit its rate limit mid-request, so this answer was made offline…", and the step is recorded in the pipeline log.
 
 5. Run the app
 
@@ -520,12 +519,12 @@ Run every command from the project folder (the app reads `data/` with relative p
    python -m src.main --agent "something sad for a rainy day"           # agentic workflow (needs Ollama or an API key)
    python -m src.main --offline "music for the gym"                     # no AI model, template answer
    python -m src.main -v "something romantic for dinner"                # show log lines too
-   python -m src.main --profiles                                        # original 8-profile demo (VibeMatch 1.0)
+   python -m src.main --profiles                                        # original 8-profile demo (MoodTune 1.0)
    ```
 
    `streamlit run app.py` opens `http://localhost:8501` (a page on your own computer, not a public site). It has three tabs:
-   - **Ask:** type a request, pick **RAG** or **Agent** mode and the AI model in the sidebar, and see the answer next to the retrieved notes, the targets used, the retrieved songs (with Spotify links) and the pipeline log. If Spotify is set up, invited testers also get a **Save to Spotify** button (see [Spotify Integration](#spotify-integration-web-page-only)).
-   - **Profile demo:** the original VibeMatch 1.0 scorer on the 8 hand-written profiles.
+   - **Ask:** type a request and pick **RAG** or **Agent** mode and the AI model in the sidebar. The answer is shown as song cards: title, artist, genre and mood, a one-line plain-English reason (for example "Matches your 'chill' mood and lofi sound, with a slow tempo (78 BPM)") and an **Open in Spotify** button. With an AI model, the reason is the model's own line for that song; offline, it's written from the scorer's matches, without point values. Everything behind the answer (retrieved notes, the targets used, the raw scores, the full answer text and the pipeline log) is in one collapsed **How this was picked** section under the cards. If Spotify is set up, invited testers also get a **Save to Spotify** button (see [Spotify Integration](#spotify-integration-web-page-only)).
+   - **Profile demo:** the original MoodTune 1.0 scorer on the 8 hand-written profiles.
    - **Catalog:** the real-song catalog (see [Song Catalog](#song-catalog-real-songs)).
 
    You can paste an API key into the sidebar (used for that session only, never saved). Stop the server with `Ctrl+C`.
@@ -537,7 +536,7 @@ Run every command from the project folder (the app reads `data/` with relative p
    python -m src.evaluate            # reliability evaluation on the real model (add --agent, --offline, --no-notes, --save)
    ```
 
-   The 143 tests run offline. `tests/test_intent.py` covers artist requests, gibberish, other languages, prompt injection and weak matches. `tests/test_gemini.py` replaces the google-genai SDK with a fake to cover the Gemini adapter, the Auto order, explicit-provider errors and the fallback after a rate limit, so no test makes a network call. the AI model is replaced by a scripted fake client and every Spotify HTTP call is mocked, so no API key, Ollama, Spotify account or network is needed. They use the 20 made-up songs in `tests/fixtures/demo_songs.csv`, plus a few checks that `data/songs.csv` is well-formed and passes the offline evaluation. `tests/test_build_catalog.py` covers the mood rule, the song filters, duplicates and the command line. `tests/test_spotify.py` covers a search match, an artist mismatch, the 403 and network fallbacks, caching, app and user token expiry, the PKCE login URL and callback, playlist creation, the 403 not-allowlisted message, and that tokens never appear in the logs. `tests/test_rag.py` covers retrieval, the output check, the retry, the fallbacks and the input guardrails. `tests/test_agent.py` covers the agent's plan/act/check loop, the correction round, the step limit, invalid tool inputs and the fallbacks. `tests/test_config.py` covers `.env` loading, provider selection and API key errors. `tests/test_app.py` loads the Streamlit page with Streamlit's `AppTest` and submits requests in offline mode. `tests/test_recommender.py` covers the original scorer. `tests/test_evaluate.py` checks that the evaluation runs and that the offline template answers pass every case.
+   The 156 tests run offline. `tests/test_intent.py` covers artist requests, gibberish, other languages, prompt injection and weak matches. `tests/test_gemini.py` replaces the google-genai SDK with a fake to cover the Gemini adapter, the Auto order, explicit-provider errors and the fallback after a rate limit, so no test makes a network call. Elsewhere, the AI model is replaced by a scripted fake client and every Spotify HTTP call is mocked, so no API key, Ollama, Spotify account or network is needed. They use the 20 made-up songs in `tests/fixtures/demo_songs.csv`, plus a few checks that `data/songs.csv` is well-formed and passes the offline evaluation. `tests/test_build_catalog.py` covers the mood rule, the song filters, duplicates and the command line. `tests/test_spotify.py` covers a search match, an artist mismatch, the 403 and network fallbacks, caching, app and user token expiry, the PKCE login URL and callback, playlist creation, the 403 not-allowlisted message, and that tokens never appear in the logs. `tests/test_rag.py` covers retrieval, the output check, the retry, the fallbacks and the input guardrails. `tests/test_agent.py` covers the agent's plan/act/check loop, the correction round, the step limit, invalid tool inputs and the fallbacks. `tests/test_config.py` covers `.env` loading, provider selection and API key errors. `tests/test_app.py` loads the Streamlit page with Streamlit's `AppTest` and submits requests in offline mode: it checks the MoodTune title, one song card with an Open in Spotify button per pick, that no point values appear outside the collapsed "How this was picked" section, and that the section holds the notes, targets, raw scores and log. `tests/test_explain.py` covers the plain-English reasons and how the model's per-song lines are matched to cards. `tests/test_recommender.py` covers the original scorer. `tests/test_evaluate.py` checks that the evaluation runs and that the offline template answers pass every case.
 
 ---
 
@@ -621,7 +620,7 @@ No notes matched and every song scored 0.00. Instead of pretending it found a go
 
 ---
 
-## Profile Demo Output (VibeMatch 1.0)
+## Profile Demo Output (MoodTune 1.0)
 
 Output of `python -m src.main --profiles`. It runs 8 profiles: three "normal" listeners (pop, lofi, rock), the default pop/happy profile, and four **adversarial** profiles designed to trick the scoring logic:
 
@@ -891,7 +890,7 @@ For pop/happy, the results match what I'd expect. Sunrise City is the only song 
 | Code checks every answer (`check_answer`), allows one correction round, then falls back to a template | The model can't recommend a song that wasn't retrieved, and the user always gets an answer | It checks titles and format, not whether the reasons are true. A correction round costs an extra model call. |
 | Model choice: Claude if an API key is set, otherwise a free local model (Ollama), otherwise an offline template | Anyone can run the project for free, and tests run offline with no key | A small local model writes looser reasons, and answer quality depends on which model is used. |
 | Agent mode with an 8-step limit and validated tool inputs | Lets the model plan its own search while keeping it from looping or passing bad values | Slower than a single call: about 4 model calls per request instead of 1. |
-| Kept the VibeMatch 1.0 scorer as the retriever's ranking step | Its weights were already tested and every score comes with a reason the model can quote | Its known genre bias (see [Limitations](#limitations-and-risks)) carries over into 2.0. |
+| Kept the MoodTune 1.0 scorer as the retriever's ranking step | Its weights were already tested and every score comes with a reason the model can quote | Its known genre bias (see [Limitations](#limitations-and-risks)) carries over into 2.0. |
 
 ---
 
@@ -1017,7 +1016,7 @@ Full per-run tables: [RAG, local model](evaluation/results_rag_qwen3-4b-instruct
 - Keyword retrieval can't handle words outside the knowledge base. Requests like "polka" get no notes and 0.00 scores (Example 3).
 - The model isn't consistent: the same "polka" request failed on one evaluation run (it presented weak matches as a good fit) and passed on the next.
 - High confidence doesn't mean a right answer. Before the fix, "songs to work out at the gym" scored 0.99 confidence while recommending lofi study songs, because "work" matched the study note. Only the catalog-checked criterion caught it.
-- The genre bias from VibeMatch 1.0 is still in the scorer: a genre label can outweigh the mood a user asks for (see the "Sad Banger" case below and in `model_card.md`).
+- The genre bias from MoodTune 1.0 is still in the scorer: a genre label can outweigh the mood a user asks for (see the "Sad Banger" case below and in `model_card.md`).
 
 **What I learned:**
 
@@ -1050,7 +1049,7 @@ More detail is in the [**Model Card**](model_card.md).
 
 **Where bias and unfairness show up.** Bias showed up without any bugs. Every rule was reasonable on its own, but a 2-point genre label beat a 1.5-point mood match. So a user who wanted *sad* pop got an upbeat workout song, and an "angry classical" user got a peaceful piano piece. The data added its own bias: most genres have one song, the catalog leans high-energy, and spelling decides whether you get credit ("lo-fi" loses, "k-pop" wins by accident). The users who get the worst results are the ones whose taste doesn't fit the common patterns, and the results still *look* plausible, so nobody would notice without testing edge cases on purpose. In a real app, with millions of users and no explanations, those quiet failures would be much harder to see.
 
-**What VibeMatch 2.0 added to that picture.** Putting an AI model on top of the scorer made the app much easier to talk to, but it didn't make the underlying data any fairer. The model can only pick from what the retriever hands it, so the scorer's genre bias and the small catalog still shape every answer. The checks I wrote catch made-up songs, but not a confident reason that stretches the truth, like calling a "peaceful" piano piece "melancholic."
+**What MoodTune 2.0 added to that picture.** Putting an AI model on top of the scorer made the app much easier to talk to, but it didn't make the underlying data any fairer. The model can only pick from what the retriever hands it, so the scorer's genre bias and the small catalog still shape every answer. The checks I wrote catch made-up songs, but not a confident reason that stretches the truth, like calling a "peaceful" piano piece "melancholic."
 
 **Future improvements.**
 

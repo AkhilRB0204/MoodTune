@@ -11,7 +11,7 @@ https://huggingface.co/datasets/maharshipandya/spotify-tracks-dataset
 stopped offering audio features to new apps (Nov 2024).
 
 Every number in the output comes straight from the dataset. Nothing is invented:
-  - genre: the dataset's genre, relabelled for VibeMatch (GENRES below). The dataset's
+  - genre: the dataset's genre, relabelled for MoodTune (GENRES below). The dataset's
            "sad", "sleep" and "chill" genres describe a mood, not a style: their tracks get
            the real genre they are also listed under in the dataset, else a fallback
            (sleep -> ambient, sad/chill -> other). See genre_for.
@@ -35,7 +35,7 @@ DEFAULT_RAW = Path("data/raw/spotify_tracks.csv")   # git-ignored download cache
 DEFAULT_OUT = Path("data/songs.csv")
 DEFAULT_PER_GENRE = 10
 
-# Dataset genre -> VibeMatch genre label. Order is the catalog's order; a track listed under
+# Dataset genre -> MoodTune genre label. Order is the catalog's order; a track listed under
 # several dataset genres goes to the first one here. Labels must survive rag._tokens()
 # (letters, digits, hyphens, "&") so a request like "k-pop" or "r&b" finds them.
 GENRES: Dict[str, str] = {
@@ -128,7 +128,7 @@ def mood_for(dataset_genre: str, energy: float, valence: float, danceability: fl
 
 
 def genre_for(dataset_genre: str, track_id: str, listed_under: Dict[str, List[str]]) -> str:
-    """The VibeMatch genre label. A mood-hint genre (sad, sleep, chill) is replaced by the first
+    """The MoodTune genre label. A mood-hint genre (sad, sleep, chill) is replaced by the first
     real catalog genre the same track is listed under in the dataset, else its fallback."""
     if dataset_genre not in MOOD_HINT_GENRES:
         return GENRES[dataset_genre]
