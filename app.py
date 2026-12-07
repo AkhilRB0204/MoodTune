@@ -17,7 +17,7 @@ os.chdir(ROOT)  # data/ and logs/ paths are relative to the project folder
 
 from src.agent import ask_agent  # noqa: E402
 from src.main import PROFILES, setup_logging  # noqa: E402
-from src.rag import ask, check_api_key, find_api_key, load_knowledge_base, make_client, songs_path  # noqa: E402
+from src.rag import ask, choose_client, find_api_key, load_knowledge_base, songs_path  # noqa: E402
 from src.recommender import load_songs, recommend_songs  # noqa: E402
 from src import spotify  # noqa: E402
 
@@ -26,11 +26,20 @@ SOURCE_LABELS = {
     "agent": "Written by the {model} agent after planning, tool use and checks",
     "offline": "Offline template (no AI model selected or available)",
     "fallback": "Fallback template (the model's answer failed the checks, or the model call failed)",
+    "clarify": "VibeMatch couldn't tell what you're looking for, so it didn't guess",
 }
 
+
+def use_example(text: str) -> None:
+    """Example-request button: fill the request box and run it (runs before the page redraws)."""
+    st.session_state["request_text"] = text
+    st.session_state["run_example"] = True
+
 PROVIDERS = {
-    "Free local model (Ollama)": "ollama",
+    "Auto (recommended)": "auto",
+    "Gemini (free API key)": "gemini",
     "Claude (paid API key)": "claude",
+    "Free local model (Ollama)": "ollama",
     "Offline (no AI)": "offline",
 }
 
@@ -43,13 +52,10 @@ def load_data(path: str):
     return load_songs(path), load_knowledge_base("data/knowledge_base.json")
 
 
-@st.cache_data(ttl=30, show_spinner="Checking the AI model...")
-def model_status(provider: str, key: str):
-    """(ok, message) for a provider; ok is None in offline mode. Cached 30 s."""
-    client = make_client(key or None, provider=provider)
-    if client is None:
-        return None, "No AI model"
-    return check_api_key(client)
+@st.cache_resource(ttl=30, show_spinner="Checking the AI model...")
+def provider_status(provider: str, claude_key: str):
+    """The checked ProviderChoice for a provider (client, caption, error). Cached 30 s."""
+    return choose_client(provider, api_key=claude_key or None)
 
 
 def songs_table(candidates, links=None):
@@ -166,9 +172,10 @@ with st.sidebar:
              "Agent: the model plans its own steps, calls retrieval tools and checks its picks.",
     )
     provider = PROVIDERS[st.radio(
-        "AI model", list(PROVIDERS),
-        help="Ollama runs a free model on your computer (no key, no cost). "
-             "Claude needs a paid API key. Offline uses template answers only.",
+        "AI model", list(PROVIDERS), index=0,
+        help="Auto uses the first that works: Gemini if GEMINI_API_KEY is set, then Claude if "
+             "ANTHROPIC_API_KEY is set, then Ollama if it's running, else offline templates. "
+             "Gemini has a free tier; Ollama runs a free model on your computer; Claude needs a paid key.",
     )]
     api_key = ""
     if provider == "claude":
@@ -176,19 +183,12 @@ with st.sidebar:
             "Anthropic API key (optional)", type="password",
             help="Overrides ANTHROPIC_API_KEY from .env for this session only; never saved.",
         ).strip()
-        if not find_api_key(api_key):
-            st.warning("No API key: add ANTHROPIC_API_KEY to .env or paste one above.")
-    ok, message = model_status(provider, find_api_key(api_key) if provider == "claude" else "")
-    if ok is None:
-        client = None
-        st.info("Offline: answers are templates built from retrieved data.")
-    elif not ok:
-        client = None
-        st.error(message)
+    choice = provider_status(provider, find_api_key(api_key) if provider == "claude" else "")
+    client = choice.client
+    st.caption(f"Active: {choice.caption}")
+    if choice.error:  # only possible when this provider was picked explicitly, never in Auto
+        st.error(choice.error)
         st.caption("Using template answers until this is fixed. Click Rerun after fixing it.")
-    else:
-        client = make_client(api_key or None, provider=provider)
-        st.success(message)
 
 st.title("🎵 VibeMatch")
 st.caption("Describe what you want to listen to. Answers come only from songs and notes retrieved from this project's data.")
@@ -203,10 +203,11 @@ tab_ask, tab_profiles, tab_catalog = st.tabs(["Ask", "Profile demo", "Catalog"])
 # ---------------------------------------------------------------- ask
 with tab_ask:
     with st.form("ask"):
-        query = st.text_input("Your request", placeholder="e.g. chill lo-fi music for studying late at night")
+        query = st.text_input("Your request", placeholder="e.g. chill lo-fi music for studying late at night",
+                              key="request_text")
         submitted = st.form_submit_button("Recommend")
 
-    if submitted:
+    if submitted or st.session_state.pop("run_example", False):
         # Keep the answer in the session so buttons below it (Save to Spotify) don't wipe it.
         st.session_state.pop("result", None)
         answer_fn = ask_agent if mode == "Agent" else ask
@@ -223,36 +224,47 @@ with tab_ask:
         label = SOURCE_LABELS.get(result.source, result.source).format(model=result.model or "AI model")
         (st.success if result.source in ("claude", "agent") else st.info)(label)
         log_text = " ".join(result.log)
-        if "AuthenticationError" in log_text:
+        if "RateLimitError" in log_text:
+            st.warning(f"{result.model or 'The AI model'} hit its rate limit mid-request, so this answer was made "
+                       "offline from the same retrieved data. Wait a minute and try again.")
+        elif "AuthenticationError" in log_text:
             st.error("Claude rejected the API key (401). Check that you pasted a complete, active key "
                      "from platform.claude.com → API Keys. Showing the template answer instead.")
         elif "PermissionDeniedError" in log_text or "credit balance" in log_text.lower():
             st.error("The API key works but the account can't make requests. Check Billing / credits "
                      "on platform.claude.com.")
         elif "API error" in log_text:
-            st.error("The AI model call failed; see the pipeline log below for details.")
+            st.warning("The AI model call failed mid-request, so this answer was made offline from the same "
+                       "retrieved data. See the pipeline log below for details.")
         st.subheader("Recommendation")
         st.text(result.answer)
 
-        left, right = st.columns(2)
-        with left:
-            st.subheader("Retrieved notes")
-            if result.notes:
-                for note in result.notes:
-                    with st.expander(note["title"]):
-                        st.write(note["text"])
-            else:
-                st.write("No notes matched.")
-        with right:
-            st.subheader("Targets used")
-            st.json(result.prefs or {})
+        if result.suggestions:
+            st.caption("Click one to try it, or copy it into the box above:")
+            for column, example in zip(st.columns(len(result.suggestions)), result.suggestions):
+                column.button(example, on_click=use_example, args=(example,), key=f"example: {example}",
+                              width="stretch")
 
-        st.subheader("Retrieved songs")
-        links = spotify.link_songs([song for song, _, _ in result.candidates], spotify_config)
-        st.dataframe(songs_table(result.candidates, links), hide_index=True, width="stretch",
-                     column_config=SPOTIFY_COLUMNS)
+        if result.candidates:  # nothing to show when the request wasn't understood
+            left, right = st.columns(2)
+            with left:
+                st.subheader("Retrieved notes")
+                if result.notes:
+                    for note in result.notes:
+                        with st.expander(note["title"]):
+                            st.write(note["text"])
+                else:
+                    st.write("No notes matched.")
+            with right:
+                st.subheader("Targets used")
+                st.json(result.prefs or {})
 
-        spotify_save_section(result, links, spotify_config)
+            st.subheader("Retrieved songs")
+            links = spotify.link_songs([song for song, _, _ in result.candidates], spotify_config)
+            st.dataframe(songs_table(result.candidates, links), hide_index=True, width="stretch",
+                         column_config=SPOTIFY_COLUMNS)
+
+            spotify_save_section(result, links, spotify_config)
 
         with st.expander("Pipeline log (also saved to logs/vibematch.log)", expanded=result_mode == "Agent"):
             for line in result.log:

@@ -45,9 +45,14 @@ def test_shell_key_wins_over_env_file(tmp_path, monkeypatch):
     assert rag.find_api_key() == "sk-ant-from-shell"
 
 
-def test_no_key_uses_free_local_model():
+def test_no_key_and_no_ollama_runs_offline():
+    # conftest points OLLAMA_URL at a closed port, so Auto finds nothing running.
+    assert rag.make_client() is None
+
+
+def test_ollama_can_be_chosen_explicitly():
     from src.llm import OllamaClient
-    assert isinstance(rag.make_client(), OllamaClient)
+    assert isinstance(rag.make_client(provider="ollama"), OllamaClient)
 
 
 def test_provider_setting_can_force_offline(monkeypatch):
@@ -62,7 +67,7 @@ def test_claude_key_selects_claude(monkeypatch):
 
 
 def test_ollama_not_running_gives_clear_message():
-    ok, message = rag.check_api_key(rag.make_client())
+    ok, message = rag.check_api_key(rag.make_client(provider="ollama"))
     assert not ok and "Ollama is not running" in message
 
 

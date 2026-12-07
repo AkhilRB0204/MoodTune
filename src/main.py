@@ -36,6 +36,7 @@ SOURCE_LABELS = {
     "agent": "written by the {model} agent after planning, tool use and checks",
     "offline": "offline template",
     "fallback": "fallback template",
+    "clarify": "not understood: no songs recommended",
 }
 
 KNOWLEDGE_BASE_PATH = "data/knowledge_base.json"

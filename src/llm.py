@@ -1,10 +1,11 @@
 """
-Free, local AI model through Ollama (https://ollama.com).
+AI model adapters: a free local model through Ollama (https://ollama.com) and
+Google Gemini (free-tier gemini-3.5-flash through the google-genai package).
 
-OllamaClient mimics the small part of the Anthropic client that src/rag.py and
+Both mimic the small part of the Anthropic client that src/rag.py and
 src/agent.py use (client.beta.messages.create), translating requests and
-responses to Ollama's /api/chat format. That way the RAG pipeline and the
-agent run unchanged on either a free local model or Claude.
+responses to the provider's format. That way the RAG pipeline and the agent
+run unchanged on Gemini, a free local model or Claude.
 """
 
 import json
@@ -23,8 +24,16 @@ TIMEOUT_SECONDS = 180
 logger = logging.getLogger("vibematch.llm")
 
 
+DEFAULT_GEMINI_MODEL = "gemini-3.5-flash"  # free tier; gemini-2.5-flash is closed to new keys
+PING_SECONDS = 1.0  # how long "Auto" waits to see if Ollama is running
+
+
 class LLMError(Exception):
-    """Any failure talking to the local model (not running, model missing, bad reply)."""
+    """Any failure talking to an AI model (not running, bad key, bad reply, network)."""
+
+
+class RateLimitError(LLMError):
+    """The provider refused the request because of a rate limit or quota (HTTP 429)."""
 
 
 class OllamaClient:
@@ -54,6 +63,14 @@ class OllamaClient:
             raise LLMError(f"Could not reach Ollama at {self.base_url}: {error}") from error
         except json.JSONDecodeError as error:
             raise LLMError(f"Ollama sent invalid JSON: {error}") from error
+
+    def reachable(self, timeout: float = PING_SECONDS) -> bool:
+        """Quick test that the Ollama server answers at all (used by the Auto provider)."""
+        try:
+            with urllib.request.urlopen(self.base_url + "/api/tags", timeout=timeout):
+                return True
+        except Exception:
+            return False
 
     def check(self) -> Tuple[bool, str]:
         """Confirm Ollama is running and the model is downloaded."""
@@ -150,6 +167,144 @@ class OllamaClient:
         else:
             stop_reason = "end_turn"
         logger.info("Ollama %s replied: stop_reason=%s, %d block(s)", self.model, stop_reason, len(content))
+        return SimpleNamespace(stop_reason=stop_reason, content=content)
+
+
+class GeminiClient:
+    """Minimal Anthropic-compatible client backed by Google Gemini (google-genai package).
+
+    The API key comes from the caller (GEMINI_API_KEY via env, .env or Streamlit secrets);
+    it is never logged. Every failure is raised as LLMError, and HTTP 429 (free-tier
+    rate limit or quota) as RateLimitError, so callers fall back to the offline template."""
+
+    def __init__(self, api_key: str, model: str = None, sdk_client=None):
+        if not api_key and sdk_client is None:
+            raise LLMError("No Gemini API key")
+        self.model = model or DEFAULT_GEMINI_MODEL
+        self.display_name = f"Gemini ({self.model}, free tier)"
+        self.beta = SimpleNamespace(messages=SimpleNamespace(create=self.create))
+        self._calls = 0
+        if sdk_client is None:
+            try:
+                from google import genai
+            except ImportError as error:
+                raise LLMError("The google-genai package is not installed: pip install google-genai") from error
+            sdk_client = genai.Client(api_key=api_key)
+        self._sdk = sdk_client
+
+    @staticmethod
+    def _translate_error(error: Exception) -> LLMError:
+        code = getattr(error, "code", None)
+        name = type(error).__name__
+        if code == 429 or "RESOURCE_EXHAUSTED" in str(error):
+            return RateLimitError(f"Gemini rate limit or quota reached (HTTP 429): {name}")
+        if code in (400, 401, 403) and ("API key" in str(error) or "API_KEY" in str(error) or code in (401, 403)):
+            return LLMError(f"Gemini rejected the API key (HTTP {code})")
+        return LLMError(f"Gemini request failed ({name}{f', HTTP {code}' if code else ''})")
+
+    def check(self) -> Tuple[bool, str]:
+        """Confirm the key works with one free metadata request (no tokens used)."""
+        try:
+            self._sdk.models.get(model=self.model)
+        except Exception as error:
+            problem = self._translate_error(error)
+            if isinstance(problem, RateLimitError):
+                return False, "Gemini's free-tier rate limit is reached. Wait a minute, or pick another model."
+            if "API key" in str(problem):
+                return False, ("Gemini rejected GEMINI_API_KEY. Create a key at aistudio.google.com/apikey "
+                               "and put it in .env as GEMINI_API_KEY=...")
+            return False, "Could not reach Gemini. Check your internet connection, then click Rerun."
+        return True, f"Using {self.display_name}"
+
+    # ------------------------------------------------------------ translation
+    @staticmethod
+    def _to_gemini_contents(messages: List[Dict]) -> List:
+        from google.genai import types
+
+        contents, tool_names = [], {}
+        for message in messages:
+            role, content = message["role"], message["content"]
+            if isinstance(content, str):
+                contents.append(types.Content(role="model" if role == "assistant" else "user",
+                                              parts=[types.Part(text=content)]))
+                continue
+            parts = []
+            for block in content:
+                kind = getattr(block, "type", None) or (block.get("type") if isinstance(block, dict) else None)
+                if role == "assistant":
+                    if getattr(block, "gemini_part", None) is not None:
+                        parts.append(block.gemini_part)  # keeps Gemini's thought signature
+                        if kind == "tool_use":
+                            tool_names[block.id] = block.name
+                    elif kind == "text":
+                        parts.append(types.Part(text=block.text))
+                    elif kind == "tool_use":
+                        tool_names[block.id] = block.name
+                        parts.append(types.Part.from_function_call(name=block.name, args=block.input))
+                elif kind == "tool_result":
+                    parts.append(types.Part.from_function_response(
+                        name=tool_names.get(block["tool_use_id"], "tool"),
+                        response={"error" if block.get("is_error") else "result": str(block["content"])},
+                    ))
+                elif kind == "text":
+                    parts.append(types.Part(text=block["text"]))
+            if parts:
+                contents.append(types.Content(role="model" if role == "assistant" else "user", parts=parts))
+        return contents
+
+    def create(self, *, system: str = "", messages: List[Dict], tools: List[Dict] = None,
+               max_tokens: int = 1024, **_ignored) -> SimpleNamespace:
+        """Same shape as Anthropic's messages.create: returns .stop_reason and .content blocks."""
+        from google.genai import types
+
+        config = types.GenerateContentConfig(
+            system_instruction=system or None,
+            max_output_tokens=min(max_tokens, 1024),
+            temperature=0.2,
+        )
+        if self.model.startswith("gemini-2"):  # answer directly, fewer tokens; newer lite models reject budget 0
+            config.thinking_config = types.ThinkingConfig(thinking_budget=0)
+        if tools:
+            config.tools = [types.Tool(function_declarations=[
+                types.FunctionDeclaration(name=t["name"], description=t["description"],
+                                          parameters_json_schema=t["input_schema"])
+                for t in tools
+            ])]
+            config.automatic_function_calling = types.AutomaticFunctionCallingConfig(disable=True)
+        try:
+            response = self._sdk.models.generate_content(
+                model=self.model, contents=self._to_gemini_contents(messages), config=config)
+        except LLMError:
+            raise
+        except Exception as error:  # SDK errors, network errors, anything
+            raise self._translate_error(error) from error
+
+        candidates = getattr(response, "candidates", None) or []
+        if not candidates:  # blocked prompt: treat like a refusal
+            return SimpleNamespace(stop_reason="refusal", content=[])
+        candidate = candidates[0]
+        content = []
+        for part in getattr(candidate.content, "parts", None) or []:
+            if getattr(part, "thought", False):
+                continue
+            call = getattr(part, "function_call", None)
+            if call is not None:
+                self._calls += 1
+                content.append(SimpleNamespace(type="tool_use", id=call.id or f"gemini_{self._calls}",
+                                               name=call.name, input=dict(call.args or {}), gemini_part=part))
+            elif getattr(part, "text", None):
+                content.append(SimpleNamespace(type="text", text=part.text, gemini_part=part))
+
+        finish = str(getattr(candidate, "finish_reason", "") or "")
+        if any(block.type == "tool_use" for block in content):
+            stop_reason = "tool_use"
+        elif "MAX_TOKENS" in finish:
+            stop_reason = "max_tokens"
+        elif any(reason in finish for reason in ("SAFETY", "PROHIBITED", "BLOCKLIST", "SPII")):
+            stop_reason = "refusal"
+        else:
+            stop_reason = "end_turn"
+        logger.info("Gemini %s replied: stop_reason=%s, %d block(s)", self.model, stop_reason, len(content))
         return SimpleNamespace(stop_reason=stop_reason, content=content)
 
 

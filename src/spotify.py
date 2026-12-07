@@ -37,7 +37,7 @@ from urllib.error import HTTPError
 from urllib.parse import quote, urlencode
 from urllib.request import Request, urlopen
 
-from src.rag import setting
+from src.rag import read_secret, setting
 
 logger = logging.getLogger(__name__)
 
@@ -102,15 +102,6 @@ class SaveResult:
 
 
 # ---------------------------------------------------------------- settings
-
-def read_secret(name: str) -> str:
-    """A value from Streamlit's st.secrets, or "" when there is none (or no Streamlit)."""
-    try:
-        import streamlit as st
-        return str(st.secrets.get(name, "") or "").strip()
-    except Exception:  # no secrets.toml, or not running under Streamlit
-        return ""
-
 
 def load_config() -> SpotifyConfig:
     def get(name: str, default: str = "") -> str:

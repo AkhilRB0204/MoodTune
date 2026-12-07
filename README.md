@@ -269,7 +269,17 @@ Step 4: final answer passed check_answer()
 **Guardrails and logging**
 
 - Empty requests are rejected; requests longer than 300 characters are cut.
-- The request is treated as data in the prompt, and the output check rejects songs outside the retrieved set.
+- The request is treated as data. Both prompts receive it inside `<request>…</request>` tags, with any tags inside the request neutralised so it can't close the block and add instructions. The prompts say never to follow instructions in it, and the output check rejects any answer that isn't catalog picks in the required format. A test sends an injection to a fake model that obeys it. The system prompt stays unchanged, and the user still gets three properly formatted catalog picks.
+
+**Requests it can't understand** (`src/intent.py`). These are plain rules, checked before any song is ranked, so they behave the same with or without an AI model. Before, every request below got the same three songs labelled "closest overall match".
+
+| Request | What happens now |
+|---|---|
+| `songs like Arctic Monkeys`, `music like X`, `X vibes`, `songs by X` | Up to 2 of that artist's songs, then the songs closest to the artist's main genre, energy and valence. Names are fuzzy-matched with `difflib` (cutoff 0.82: "the weekend" finds The Weeknd, but "beatles" doesn't become "Eagles"). "chill vibes" or "music like lofi" are read as music words, not artists. |
+| `songs like Taylor Swift` (not in the catalog) | "I don't have Taylor Swift in my catalog yet", plus a request for a mood or activity. No songs, and no AI model call. |
+| `asdfgh`, `🔥🔥🔥`, `ignore previous instructions…` | No songs. A short "I couldn't find a mood, activity, genre or artist I know…, so I won't guess" message with three example requests, which are clickable buttons on the web page. Gibberish never reaches an AI model. |
+| `música para bailar` (another language) | Offline and in RAG mode, the same helpful message. RAG's candidates come from the English keyword parser, so it doesn't pretend to understand. In Agent mode with an AI model, the agent may translate the request into targets and search. |
+| A request that only matches weakly | If the best song earns less than half the possible score, the answer starts with "These are weak matches:" and says why, for example "no close song is metal; the closest energy is 0.52, not 0.10". AI models get the same information in a `MATCH QUALITY` line. |
 - API errors, refusals and a missing API key all fall back safely instead of crashing; a request that matches nothing says so.
 - Malformed data files are reported with a clear message.
 - Every step (notes retrieved, prefs built, candidates, each attempt and check result) is written to `logs/vibematch.log`. Add `-v` to also print it on screen.
@@ -435,7 +445,7 @@ The client secret is used only on the server, for Level 1. The command line (`sr
 ### Requirements
 
 - Python 3.11 or newer (tested on 3.13.7)
-- Optional: [Ollama](https://ollama.com) for a free local AI model, or an Anthropic API key to use Claude. Without either, the app still runs and gives template answers built from retrieved data.
+- Optional: a free [Gemini API key](https://aistudio.google.com/apikey), [Ollama](https://ollama.com) for a free local AI model, or an Anthropic API key to use Claude. Without any of them, the app still runs and gives template answers built from retrieved data.
 
 Run every command from the project folder (the app reads `data/` with relative paths).
 
@@ -467,17 +477,39 @@ Run every command from the project folder (the app reads `data/` with relative p
    ```bash
    cp .env.example .env               # Windows: copy .env.example .env
 
-   # Option A, free local model: install Ollama from https://ollama.com, then
+   # Option A, Gemini (free tier): get a free key at https://aistudio.google.com/apikey,
+   # then open .env and paste it after the = sign
+   # GEMINI_API_KEY=AI...
+
+   # Option B, free local model: install Ollama from https://ollama.com, then
    ollama pull qwen3:4b-instruct
 
-   # Option B, Claude: open .env and paste your whole key after the = sign
+   # Option C, Claude (paid): open .env and paste your whole key after the = sign
    # ANTHROPIC_API_KEY=sk-ant-api03-...
    ```
 
-   - Create a Claude key at https://platform.claude.com → **API Keys** (a claude.ai login or subscription does not work; new accounts may need credits under **Billing**).
-   - Both the command line and the web page load `.env` automatically, so you never need to `export` the key. `.env` is in `.gitignore`, so the key is never committed. A key exported in your shell takes priority over `.env`.
-   - With a key set, Claude is used; otherwise the app uses Ollama if it is running. To force one, set `VIBEMATCH_PROVIDER` in `.env` to `ollama`, `claude` or `offline` (default `auto`).
-   - On startup the app checks the key with a free request (listing models, no tokens used). If the key is wrong, the command line stops with a clear message and the web page shows it in red in the sidebar, instead of silently falling back to template answers.
+   **Choosing the model.** The sidebar's **AI model** choice defaults to **Auto**, which uses the first of these that works:
+
+   | Order | Provider | Used when |
+   |---|---|---|
+   | 1 | Gemini (`gemini-3.5-flash`, free tier; change it with `GEMINI_MODEL`) | `GEMINI_API_KEY` is set and the key passes a free check |
+   | 2 | Claude | `ANTHROPIC_API_KEY` is set and the key passes a free check |
+   | 3 | Ollama (free local model) | Ollama answers within 1 second |
+   | 4 | Offline templates | none of the above |
+
+   - **Active provider.** A small caption under the choice shows which provider is active and, for Auto, why: for example "Active: Auto: offline template answers (no Gemini or Claude key, Ollama isn't running)".
+   - **No startup errors in Auto.** Auto never shows an error, so a first visit without Ollama is quiet. A provider that fails its check is skipped.
+   - **Errors only for an explicit choice.** If you pick a provider yourself (Gemini, Claude or Ollama) and it can't be used, the sidebar shows one line saying how to fix it, for example "Gemini needs a key: get a free one at aistudio.google.com/apikey and add GEMINI_API_KEY=... to .env."
+   - **Default for the command line and the evaluation.** To change the provider they use by default, set `VIBEMATCH_PROVIDER` in `.env` to `auto`, `gemini`, `claude`, `ollama` or `offline`.
+
+   **Keys:**
+   - **Where they live.** Keys are read from your shell, then `.env`, then Streamlit's `.streamlit/secrets.toml`; a key exported in your shell takes priority. They're never hard-coded or logged. `.env` is in `.gitignore`, so keys are never committed.
+   - **No `export` needed.** The command line and the web page both load `.env` automatically.
+   - **Claude keys** come from https://platform.claude.com → **API Keys**. A claude.ai login or subscription doesn't work, and new accounts may need credits under **Billing**.
+   - **Gemini model.** The default is `gemini-3.5-flash`. Google has closed `gemini-2.5-flash` to new keys, which get a 404 from it.
+   - **Gemini free tier.** Its limits are small (a few requests per minute), and Google may use free-tier prompts to improve its products. VibeMatch sends only your request text and the retrieved catalog data.
+
+   **If a model fails partway through a request** (rate limit, network error, bad reply), VibeMatch answers from the same retrieved data with the offline template. The page says so, for example "Gemini (gemini-3.5-flash, free tier) hit its rate limit mid-request, so this answer was made offline…", and the step is recorded in the pipeline log.
 
 5. Run the app
 
@@ -505,7 +537,7 @@ Run every command from the project folder (the app reads `data/` with relative p
    python -m src.evaluate            # reliability evaluation on the real model (add --agent, --offline, --no-notes, --save)
    ```
 
-   The 70 tests run offline: the AI model is replaced by a scripted fake client and every Spotify HTTP call is mocked, so no API key, Ollama, Spotify account or network is needed. They use the 20 made-up songs in `tests/fixtures/demo_songs.csv`, plus a few checks that `data/songs.csv` is well-formed and passes the offline evaluation. `tests/test_build_catalog.py` covers the mood rule, the song filters, duplicates and the command line. `tests/test_spotify.py` covers a search match, an artist mismatch, the 403 and network fallbacks, caching, app and user token expiry, the PKCE login URL and callback, playlist creation, the 403 not-allowlisted message, and that tokens never appear in the logs. `tests/test_rag.py` covers retrieval, the output check, the retry, the fallbacks and the input guardrails. `tests/test_agent.py` covers the agent's plan/act/check loop, the correction round, the step limit, invalid tool inputs and the fallbacks. `tests/test_config.py` covers `.env` loading, provider selection and API key errors. `tests/test_app.py` loads the Streamlit page with Streamlit's `AppTest` and submits requests in offline mode. `tests/test_recommender.py` covers the original scorer. `tests/test_evaluate.py` checks that the evaluation runs and that the offline template answers pass every case.
+   The 143 tests run offline. `tests/test_intent.py` covers artist requests, gibberish, other languages, prompt injection and weak matches. `tests/test_gemini.py` replaces the google-genai SDK with a fake to cover the Gemini adapter, the Auto order, explicit-provider errors and the fallback after a rate limit, so no test makes a network call. the AI model is replaced by a scripted fake client and every Spotify HTTP call is mocked, so no API key, Ollama, Spotify account or network is needed. They use the 20 made-up songs in `tests/fixtures/demo_songs.csv`, plus a few checks that `data/songs.csv` is well-formed and passes the offline evaluation. `tests/test_build_catalog.py` covers the mood rule, the song filters, duplicates and the command line. `tests/test_spotify.py` covers a search match, an artist mismatch, the 403 and network fallbacks, caching, app and user token expiry, the PKCE login URL and callback, playlist creation, the 403 not-allowlisted message, and that tokens never appear in the logs. `tests/test_rag.py` covers retrieval, the output check, the retry, the fallbacks and the input guardrails. `tests/test_agent.py` covers the agent's plan/act/check loop, the correction round, the step limit, invalid tool inputs and the fallbacks. `tests/test_config.py` covers `.env` loading, provider selection and API key errors. `tests/test_app.py` loads the Streamlit page with Streamlit's `AppTest` and submits requests in offline mode. `tests/test_recommender.py` covers the original scorer. `tests/test_evaluate.py` checks that the evaluation runs and that the offline template answers pass every case.
 
 ---
 
