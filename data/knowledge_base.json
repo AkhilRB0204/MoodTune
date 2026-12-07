@@ -52,7 +52,7 @@
     "id": "mood-romantic",
     "title": "Romantic listening",
     "tags": ["romantic", "romance", "date", "love", "dinner", "valentine"],
-    "prefs": {"mood": "romantic", "energy": 0.50, "valence": 0.65},
+    "prefs": {"energy": 0.50, "valence": 0.65},
     "text": "Romantic music is warm, mid-tempo and mid energy. R&B and jazz are the classic choices for a date night."
   },
   {
@@ -88,6 +88,6 @@
     "title": "Catalog limits",
     "tags": ["new", "popular", "trending", "artist", "lyrics", "release", "romantic", "nostalgic"],
     "prefs": {},
-    "text": "The VibeMatch catalog is a few hundred real songs from a public Spotify dataset, about ten of the most popular per genre in 30 genres. Its genre labels come from the dataset and are sometimes loose (a pop-rock hit can be filed under metal). It cannot search by artist, release date or lyrics, and has no newer songs. Moods come from energy and valence, so moods audio can't show (romantic, nostalgic) are not labelled; use mid energy and warm valence for romantic requests. Genres not in the catalog fall back to partial matches."
+    "text": "The VibeMatch catalog is a few hundred real songs from a public Spotify dataset, about ten of the most popular per genre in 28 genres. Its genre labels come from the dataset and are sometimes loose (a pop-rock hit can be filed under metal). It cannot search by artist, release date or lyrics, and has no newer songs. Moods come from energy and valence, so moods audio can't show (romantic, nostalgic) are not labelled; use mid energy and warm valence for romantic requests. Genres not in the catalog fall back to partial matches."
   }
 ]

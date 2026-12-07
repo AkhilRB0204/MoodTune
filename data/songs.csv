@@ -1,85 +1,85 @@
 id,title,artist,genre,mood,energy,tempo_bpm,valence,danceability,acousticness,spotify_id,mood_source
-1,Unholy (feat. Kim Petras),"Sam Smith, Kim Petras",pop,sad,0.47,131,0.24,0.71,0.01,3nqQXoyQOWXiESFLlDF1hG,features
-2,I'm Good (Blue),"David Guetta, Bebe Rexha",pop,angry,0.96,128,0.3,0.56,0.0,4uUG5RXrOk84mYEfFvj3cK,features
+1,Unholy (feat. Kim Petras),"Sam Smith, Kim Petras",pop,chill,0.47,131,0.24,0.71,0.01,3nqQXoyQOWXiESFLlDF1hG,features
+2,I'm Good (Blue),"David Guetta, Bebe Rexha",pop,intense,0.96,128,0.3,0.56,0.0,4uUG5RXrOk84mYEfFvj3cK,features
 3,I Ain't Worried,OneRepublic,pop,euphoric,0.8,140,0.82,0.7,0.08,4h9wh7iOZ0GGn8QVp4RAOB,features
 4,Under The Influence,Chris Brown,pop,moody,0.69,117,0.31,0.73,0.06,5IgjP7X4th6nMNDh4akUHb,features
 5,As It Was,Harry Styles,pop,happy,0.73,174,0.66,0.52,0.34,4LRPiXqCikLlN15c3yImP7,features
 6,Glimpse of Us,Joji,pop,sad,0.32,170,0.27,0.44,0.89,6xGruZOHLs39ZbVccQTuPZ,features
 7,Sweater Weather,The Neighbourhood,pop,intense,0.81,124,0.4,0.61,0.05,2QjOHCTQ1Jl3zawyYOpxh6,features
-8,Another Love,Tom Odell,pop,sad,0.54,123,0.13,0.45,0.69,3JvKfv6T31zO0ini8iNItO,features
+8,Another Love,Tom Odell,pop,chill,0.54,123,0.13,0.45,0.69,3JvKfv6T31zO0ini8iNItO,features
 9,Calm Down (with Selena Gomez),"Rema, Selena Gomez",pop,euphoric,0.81,107,0.8,0.8,0.38,0WtM2NBVQNNJLh6scP13H8,features
-10,Left and Right (Feat. Jung Kook of BTS),"Charlie Puth, Jung Kook, BTS",pop,relaxed,0.59,101,0.72,0.88,0.62,0mBP9X2gPCuapvpZ7TGDk3,features
+10,Left and Right (Feat. Jung Kook of BTS),"Charlie Puth, Jung Kook, BTS",pop,happy,0.59,101,0.72,0.88,0.62,0mBP9X2gPCuapvpZ7TGDk3,features
 11,Heat Waves,Glass Animals,indie pop,chill,0.53,81,0.53,0.76,0.44,02MWAaffLxlfxAUY7c5dvx,features
-12,Beggin',Måneskin,indie pop,moody,0.8,134,0.59,0.71,0.13,3Wrjm47oTz2sjIgck11l5e,features
+12,Beggin',Måneskin,indie pop,happy,0.8,134,0.59,0.71,0.13,3Wrjm47oTz2sjIgck11l5e,features
 13,Freaks,Surf Curse,indie pop,intense,0.94,180,0.41,0.34,0.0,7EkWXAI1wn8Ii883ecd9xr,features
-14,THE LONELIEST,Måneskin,indie pop,sad,0.59,130,0.24,0.52,0.0,1Ame8XTX6QHY0l0ahqUhgv,features
-15,Apocalypse,Cigarettes After Sex,indie pop,sad,0.47,94,0.18,0.37,0.02,0yc6Gst2xkRu0eMLeRMGCX,features
-16,YKWIM?,Yot Club,indie pop,sad,0.54,124,0.23,0.37,0.94,2vWBUC9djv6BtiGlmKiQaH,features
+14,THE LONELIEST,Måneskin,indie pop,moody,0.59,130,0.24,0.52,0.0,1Ame8XTX6QHY0l0ahqUhgv,features
+15,Apocalypse,Cigarettes After Sex,indie pop,chill,0.47,94,0.18,0.37,0.02,0yc6Gst2xkRu0eMLeRMGCX,features
+16,YKWIM?,Yot Club,indie pop,chill,0.54,124,0.23,0.37,0.94,2vWBUC9djv6BtiGlmKiQaH,features
 17,Losing My Religion,R.E.M.,indie pop,euphoric,0.85,126,0.8,0.67,0.18,31AOj9sFz2gM0O3hMARRBx,features
 18,Mount Everest,Labrinth,indie pop,chill,0.43,88,0.44,0.49,0.24,1ZdhOMWyFR8Iv9eylMGYg2,features
-19,Washing Machine Heart,Mitski,indie pop,moody,0.82,106,0.57,0.61,0.01,3jjsRKEsF42ccXf8kWR3nu,features
+19,Washing Machine Heart,Mitski,indie pop,happy,0.82,106,0.57,0.61,0.01,3jjsRKEsF42ccXf8kWR3nu,features
 20,I WANNA BE YOUR SLAVE,Måneskin,indie pop,happy,0.61,133,0.96,0.75,0.0,4pt5fDVTg5GhEvEtlz9dKk,features
-21,Everybody Wants To Rule The World,Tears For Fears,synth pop,intense,0.8,112,0.54,0.65,0.35,4RvWPyQ5RL0ao9LPZeSouE,features
-22,Take on Me,a-ha,synth pop,happy,0.9,84,0.88,0.57,0.02,2WfaOiMkCvy7F5fcp2zZ8L,features
+21,Everybody Wants To Rule The World,Tears For Fears,synth pop,happy,0.8,112,0.54,0.65,0.35,4RvWPyQ5RL0ao9LPZeSouE,features
+22,Take on Me,a-ha,synth pop,euphoric,0.9,84,0.88,0.57,0.02,2WfaOiMkCvy7F5fcp2zZ8L,features
 23,Sweet Dreams (Are Made of This) - Remastered,"Eurythmics, Annie Lennox, Dave Stewart",synth pop,happy,0.71,125,0.88,0.69,0.23,1TfqLAPs4K3s2rJMoCokcS,features
-24,Wake Me Up Before You Go-Go,Wham!,synth pop,relaxed,0.57,82,0.9,0.62,0.27,0ikz6tENMONtK6qGkOrU3c,features
+24,Wake Me Up Before You Go-Go,Wham!,synth pop,happy,0.57,82,0.9,0.62,0.27,0ikz6tENMONtK6qGkOrU3c,features
 25,Never Gonna Give You Up,Rick Astley,synth pop,euphoric,0.94,113,0.91,0.72,0.12,4cOdK2wGLETKBW3PvgPWqT,features
 26,Tainted Love,Soft Cell,synth pop,relaxed,0.5,144,0.62,0.5,0.46,0cGG2EouYCEEC3xfa0tDFV,features
 27,(I Just) Died In Your Arms,Cutting Crew,synth pop,moody,0.73,125,0.51,0.62,0.02,4ByEFOBuLXpCqvO1kw8Wdm,features
 28,"Take My Breath Away - Love Theme from ""Top Gun""",Berlin,synth pop,moody,0.72,96,0.55,0.5,0.06,15MJ5NThPjj6xhPcts8MiY,features
 29,Habits (Stay High),Tove Lo,synth pop,moody,0.65,110,0.35,0.73,0.07,18AJRdgUoO9EYn11N7xzaT,features
-30,You Spin Me Round (Like a Record),Dead Or Alive,synth pop,happy,0.96,128,0.92,0.55,0.0,1ChulFMnwxoD74Me8eX2TU,features
+30,You Spin Me Round (Like a Record),Dead Or Alive,synth pop,euphoric,0.96,128,0.92,0.55,0.0,1ChulFMnwxoD74Me8eX2TU,features
 31,After LIKE,IVE,k-pop,euphoric,0.92,125,0.8,0.68,0.1,2gYj9lubBorOPIVWsTXugG,features
 32,Shut Down,BLACKPINK,k-pop,happy,0.66,110,0.65,0.81,0.0,6tCd8bPvYnceDG7W9M1RMk,features
 33,Talk that Talk,TWICE,k-pop,euphoric,0.91,120,0.78,0.77,0.14,0RDqNCRBGrSegk16Avfzuq,features
-34,First Class,Jack Harlow,k-pop,chill,0.56,107,0.32,0.91,0.03,1rDQ4oMwGJI7B4tovsBOxc,features
+34,First Class,Jack Harlow,k-pop,moody,0.56,107,0.32,0.91,0.03,1rDQ4oMwGJI7B4tovsBOxc,features
 35,LOVE DIVE,IVE,k-pop,moody,0.71,118,0.54,0.7,0.0,0Q5VnK2DYzRyfqQRJuUtvi,features
-36,Yet To Come,BTS,k-pop,happy,0.89,172,0.68,0.56,0.04,10SRMwb9EuVS1K9rYsBfHQ,features
+36,Yet To Come,BTS,k-pop,euphoric,0.89,172,0.68,0.56,0.04,10SRMwb9EuVS1K9rYsBfHQ,features
 37,Dynamite,BTS,k-pop,euphoric,0.77,114,0.74,0.75,0.01,5QDLhrAOJJdNAmCTJ8xMyW,features
 38,Pink Venom,BLACKPINK,k-pop,happy,0.72,90,0.69,0.79,0.01,7EyhPjrJzjx0fk2i7vUJCS,features
-39,Run BTS,BTS,k-pop,happy,0.82,77,0.7,0.72,0.02,69xohKu8C1fsflYAiSNbwM,features
+39,Run BTS,BTS,k-pop,euphoric,0.82,77,0.7,0.72,0.02,69xohKu8C1fsflYAiSNbwM,features
 40,FEARLESS,LE SSERAFIM,k-pop,moody,0.62,104,0.43,0.86,0.05,296nXCOv97WJNRWzIBQnoj,features
 41,I Wanna Be Yours,Arctic Monkeys,rock,chill,0.42,68,0.48,0.46,0.14,5XeFesFbtLpXzIVDNQP22n,features
-42,Running Up That Hill (A Deal With God),Kate Bush,rock,sad,0.55,108,0.2,0.63,0.72,75FEaRjZTKLhTrFGsfMUXR,features
+42,Running Up That Hill (A Deal With God),Kate Bush,rock,chill,0.55,108,0.2,0.63,0.72,75FEaRjZTKLhTrFGsfMUXR,features
 43,"Sex, Drugs, Etc.",Beach Weather,rock,intense,0.84,144,0.47,0.57,0.01,7DbdUf8aHSYoliSjO6LZv6,features
 44,Bones,Imagine Dragons,rock,moody,0.74,114,0.57,0.77,0.02,0HqZX76SFLDz2aW8aiqi7G,features
 45,Hold Me Closer,"Elton John, Britney Spears",rock,intense,0.75,126,0.49,0.67,0.07,72yP0DUlWPyH8P7IoxskwN,features
-46,505,Arctic Monkeys,rock,angry,0.87,140,0.25,0.53,0.0,0BxE4FqsDD1Ot4YuBXwAPp,features
-47,Believer,Imagine Dragons,rock,happy,0.78,125,0.67,0.78,0.06,0pqnGHJpmpxLKifKRmU6WP,features
-48,Mary On A Cross,Ghost,rock,moody,0.9,130,0.56,0.47,0.0,2HZLXBOnaSRhXStMLrq9fD,features
+46,505,Arctic Monkeys,rock,intense,0.87,140,0.25,0.53,0.0,0BxE4FqsDD1Ot4YuBXwAPp,features
+47,Believer,Imagine Dragons,rock,euphoric,0.78,125,0.67,0.78,0.06,0pqnGHJpmpxLKifKRmU6WP,features
+48,Mary On A Cross,Ghost,rock,happy,0.9,130,0.56,0.47,0.0,2HZLXBOnaSRhXStMLrq9fD,features
 49,Do I Wanna Know?,Arctic Monkeys,rock,chill,0.53,85,0.41,0.55,0.19,5FVd6KXrgO9B3JPmC8OPst,features
 50,Why'd You Only Call Me When You're High?,Arctic Monkeys,rock,happy,0.63,92,0.8,0.69,0.05,086myS9r57YsLbJpU0TgK9,features
 51,Daddy Issues,The Neighbourhood,alt rock,chill,0.52,85,0.34,0.59,0.07,5E30LdtzQTGqRvNd7l6kG5,features
 52,Mr. Brightside,The Killers,alt rock,angry,0.91,148,0.24,0.35,0.0,003vvx7Niy0yvhvHt4a68B,features
-53,Softcore,The Neighbourhood,alt rock,chill,0.57,94,0.37,0.57,0.05,2K7xn816oNHJZ0aVqdQsha,features
+53,Softcore,The Neighbourhood,alt rock,moody,0.57,94,0.37,0.57,0.05,2K7xn816oNHJZ0aVqdQsha,features
 54,Creep,Radiohead,alt rock,sad,0.43,92,0.1,0.52,0.01,70LcF31zb1H0PyJoS1Sx1r,features
-55,Seven Nation Army,The White Stripes,alt rock,sad,0.45,124,0.28,0.74,0.0,3dPQuX8Gs42Y7b454ybpMR,features
-56,Everlong,Foo Fighters,alt rock,intense,0.88,158,0.36,0.41,0.0,5UWwZ5lm5PKu6eKsHAGxOk,features
+55,Seven Nation Army,The White Stripes,alt rock,chill,0.45,124,0.28,0.74,0.0,3dPQuX8Gs42Y7b454ybpMR,features
+56,Everlong,Foo Fighters,alt rock,angry,0.88,158,0.36,0.41,0.0,5UWwZ5lm5PKu6eKsHAGxOk,features
 57,Little Dark Age,MGMT,alt rock,happy,0.71,98,0.62,0.7,0.01,2Y0iGXY6m6immVb2ktbseM,features
-58,Smells Like Teen Spirit,Nirvana,alt rock,happy,0.91,117,0.72,0.5,0.0,4CeeEOM32jQcH3eN9Q2dGj,features
-59,Shut Up and Dance,WALK THE MOON,alt rock,happy,0.87,128,0.62,0.58,0.01,4kbj5MwxO1bq9wjT5g9HaA,features
+58,Smells Like Teen Spirit,Nirvana,alt rock,euphoric,0.91,117,0.72,0.5,0.0,4CeeEOM32jQcH3eN9Q2dGj,features
+59,Shut Up and Dance,WALK THE MOON,alt rock,euphoric,0.87,128,0.62,0.58,0.01,4kbj5MwxO1bq9wjT5g9HaA,features
 60,You Get Me So High,The Neighbourhood,alt rock,intense,0.88,88,0.39,0.55,0.19,7zwn1eykZtZ5LODrf7c0tS,features
 61,All The Small Things,blink-182,punk,happy,0.9,149,0.68,0.43,0.01,2m1hi0nfMR9vdGC8UcrnwU,features
-62,There Is a Light That Never Goes Out - 2011 Remaster,The Smiths,punk,happy,0.77,136,0.88,0.52,0.04,0WQiDwKJclirSYG9v5tayI,features
-63,The Kids Aren't Alright,The Offspring,punk,happy,0.94,100,0.77,0.52,0.01,4EchqUKQ3qAQuRNKmeIpnf,features
-64,The Middle,Jimmy Eat World,punk,happy,0.85,162,0.9,0.64,0.04,6GG73Jik4jUlQCkKg9JuGO,features
+62,There Is a Light That Never Goes Out - 2011 Remaster,The Smiths,punk,euphoric,0.77,136,0.88,0.52,0.04,0WQiDwKJclirSYG9v5tayI,features
+63,The Kids Aren't Alright,The Offspring,punk,euphoric,0.94,100,0.77,0.52,0.01,4EchqUKQ3qAQuRNKmeIpnf,features
+64,The Middle,Jimmy Eat World,punk,euphoric,0.85,162,0.9,0.64,0.04,6GG73Jik4jUlQCkKg9JuGO,features
 65,Basket Case,Green Day,punk,happy,0.94,85,0.78,0.44,0.0,6L89mwZXSOwYl76YXfX13s,features
-66,"You're Gonna Go Far, Kid",The Offspring,punk,happy,0.92,126,0.6,0.55,0.0,6TfBA04WJ3X1d1wXhaCFVT,features
+66,"You're Gonna Go Far, Kid",The Offspring,punk,euphoric,0.92,126,0.6,0.55,0.0,6TfBA04WJ3X1d1wXhaCFVT,features
 67,Teenagers,My Chemical Romance,punk,happy,0.86,112,0.86,0.46,0.05,7j31rVgGX9Q2blT92VBEA0,features
-68,Still into You,Paramore,punk,happy,0.92,136,0.77,0.6,0.01,1yjY7rpaAQvKwpdUliHx0d,features
+68,Still into You,Paramore,punk,euphoric,0.92,136,0.77,0.6,0.01,1yjY7rpaAQvKwpdUliHx0d,features
 69,Should I Stay or Should I Go - Remastered,The Clash,punk,euphoric,0.84,113,0.82,0.74,0.08,39shmbIHICJ2Wxnk1fPSdz,features
 70,What's My Age Again?,blink-182,punk,intense,0.95,158,0.47,0.39,0.01,4LJhJ6DQS7NwE7UKtvcM52,features
-71,Livin' On A Prayer,Bon Jovi,metal,happy,0.89,123,0.8,0.53,0.08,37ZJ0p5Jm13JPevGcx4SkF,features
+71,Livin' On A Prayer,Bon Jovi,metal,euphoric,0.89,123,0.8,0.53,0.08,37ZJ0p5Jm13JPevGcx4SkF,features
 72,In the End,Linkin Park,metal,intense,0.86,105,0.4,0.56,0.01,60a0Rd6pjrkxjPbaKzXjfq,features
 73,Sweet Child O' Mine,Guns N' Roses,metal,happy,0.91,125,0.63,0.45,0.09,7o2CTH4ctstm8TNelqjb51,features
 74,Chop Suey!,System Of A Down,metal,angry,0.93,127,0.29,0.42,0.0,2DlHlPMa4M17kufBvI2lEN,features
 75,Numb,Linkin Park,metal,angry,0.86,110,0.24,0.5,0.0,2nLtzopw4rPReszdYBJU6h,features
 76,Bring Me To Life,Evanescence,metal,angry,0.94,95,0.3,0.33,0.01,0COqiPhxzoWICwFCS4eZcp,features
-77,You Give Love A Bad Name,Bon Jovi,metal,happy,0.96,123,0.81,0.54,0.07,0rmGAIH9LNJewFw7nKzZnc,features
-78,Can't Stop,Red Hot Chili Peppers,metal,happy,0.94,91,0.88,0.62,0.02,3ZOEytgrvLwQaqXreDs2Jx,features
-79,Under the Bridge,Red Hot Chili Peppers,metal,peaceful,0.34,85,0.46,0.56,0.06,3d9DChrdc6BOeFsbrZ3Is0,features
+77,You Give Love A Bad Name,Bon Jovi,metal,euphoric,0.96,123,0.81,0.54,0.07,0rmGAIH9LNJewFw7nKzZnc,features
+78,Can't Stop,Red Hot Chili Peppers,metal,euphoric,0.94,91,0.88,0.62,0.02,3ZOEytgrvLwQaqXreDs2Jx,features
+79,Under the Bridge,Red Hot Chili Peppers,metal,chill,0.34,85,0.46,0.56,0.06,3d9DChrdc6BOeFsbrZ3Is0,features
 80,Californication,Red Hot Chili Peppers,metal,intense,0.77,96,0.33,0.59,0.0,48UPSzbZjgc449aqz8bxox,features
-81,"Quevedo: Bzrp Music Sessions, Vol. 52","Bizarrap, Quevedo",hip hop,moody,0.78,128,0.55,0.62,0.01,2tTmW7RDtMQtBk7m2rYeSw,features
+81,"Quevedo: Bzrp Music Sessions, Vol. 52","Bizarrap, Quevedo",hip hop,happy,0.78,128,0.55,0.62,0.01,2tTmW7RDtMQtBk7m2rYeSw,features
 82,Super Freaky Girl,Nicki Minaj,hip hop,euphoric,0.89,133,0.91,0.95,0.06,4C6Uex2ILwJi9sZXRdmqXp,features
 83,Jimmy Cooks (feat. 21 Savage),"Drake, 21 Savage",hip hop,moody,0.67,166,0.37,0.53,0.0,3F5CgOj3wFlRv51JsHbxhe,features
 84,STAR WALKIN' (League of Legends Worlds Anthem),Lil Nas X,hip hop,moody,0.71,142,0.31,0.64,0.15,38T0tPVZHcPZyhtOcCP7pF,features
@@ -89,18 +89,18 @@ id,title,artist,genre,mood,energy,tempo_bpm,valence,danceability,acousticness,sp
 88,WAIT FOR U (feat. Drake & Tems),"Future, Drake, Tems",hip hop,moody,0.64,83,0.34,0.46,0.31,59nOXPmaKlBfGMDeOVGrIK,features
 89,STAY (with Justin Bieber),"The Kid LAROI, Justin Bieber",hip hop,intense,0.76,170,0.48,0.59,0.04,5HCyWlXZPP0y6Gqq8TgA20,features
 90,No Role Modelz,J. Cole,hip hop,chill,0.52,100,0.49,0.69,0.32,68Dni7IE4VyPkTOH9mRWHr,features
-91,Running Up That Hill (A Deal With God) - 2018 Remaster,Kate Bush,r&b,sad,0.53,108,0.14,0.62,0.66,29d0nY7TzCoi22XBqDQkiP,features
+91,Running Up That Hill (A Deal With God) - 2018 Remaster,Kate Bush,r&b,chill,0.53,108,0.14,0.62,0.66,29d0nY7TzCoi22XBqDQkiP,features
 92,Beat the Odds,Lil Tjay,r&b,moody,0.62,85,0.48,0.5,0.05,2BJWxD8xKrDv8vneTvTIm9,features
 93,Calling My Phone,"Lil Tjay, 6LACK",r&b,sad,0.39,105,0.2,0.91,0.45,3J8EOeKLTLXORtWPpOU5bE,features
 94,2055,Sleepy Hallow,r&b,relaxed,0.51,81,0.64,0.83,0.49,4XvcHTUfIlWfyJTRG0aqlo,features
-95,Die Young (feat. 347aidan),"Sleepy Hallow, 347aidan",r&b,relaxed,0.58,77,0.68,0.81,0.83,6EbVuwU7EnKeF2hdpViXCH,features
-96,Stand by Me,Ben E. King,r&b,peaceful,0.31,118,0.6,0.65,0.57,3SdTKo2uVsxFblQjpScoHy,features
-97,Bitter Sweet Symphony,The Verve,r&b,intense,0.92,171,0.52,0.36,0.03,57iDDD9N9tTWe75x6qhStw,features
+95,Die Young (feat. 347aidan),"Sleepy Hallow, 347aidan",r&b,happy,0.58,77,0.68,0.81,0.83,6EbVuwU7EnKeF2hdpViXCH,features
+96,Stand by Me,Ben E. King,r&b,relaxed,0.31,118,0.6,0.65,0.57,3SdTKo2uVsxFblQjpScoHy,features
+97,Bitter Sweet Symphony,The Verve,r&b,happy,0.92,171,0.52,0.36,0.03,57iDDD9N9tTWe75x6qhStw,features
 98,In My Head,Lil Tjay,r&b,chill,0.55,143,0.41,0.68,0.16,1HvTxgCj0mTzQlEo0zLvFb,features
 99,F.N,Lil Tjay,r&b,chill,0.52,120,0.32,0.57,0.35,0RLLvYBopDwooCyvnTwgYu,features
-100,Run It Up (feat. Offset & Moneybagg Yo),"Lil Tjay, Offset, Moneybagg Yo",r&b,relaxed,0.57,120,0.67,0.88,0.41,1dg3qy5DjoJodawfOCgrTP,features
-101,Evergreen (You Didn’t Deserve Me At All),Omar Apollo,soul,peaceful,0.34,82,0.31,0.7,0.6,2TktkzfozZifbQhXjT6I33,features
-102,Only Love Can Hurt Like This,Paloma Faith,soul,angry,0.89,91,0.3,0.57,0.1,62ke5zFUJN6RvtXZgVH0F8,features
+100,Run It Up (feat. Offset & Moneybagg Yo),"Lil Tjay, Offset, Moneybagg Yo",r&b,happy,0.57,120,0.67,0.88,0.41,1dg3qy5DjoJodawfOCgrTP,features
+101,Evergreen (You Didn’t Deserve Me At All),Omar Apollo,soul,sad,0.34,82,0.31,0.7,0.6,2TktkzfozZifbQhXjT6I33,features
+102,Only Love Can Hurt Like This,Paloma Faith,soul,intense,0.89,91,0.3,0.57,0.1,62ke5zFUJN6RvtXZgVH0F8,features
 103,Lost,Frank Ocean,soul,moody,0.6,123,0.5,0.91,0.03,3GZD6HmiNUhxXYf8Gch723,features
 104,All of Me,John Legend,soul,peaceful,0.26,120,0.33,0.42,0.92,3U4isOIWM3VvDubwSI3y7a,features
 105,Pink + White,Frank Ocean,soul,chill,0.55,160,0.55,0.55,0.67,3xKsf9qdS1CyvXSMEid6g8,features
@@ -110,33 +110,33 @@ id,title,artist,genre,mood,energy,tempo_bpm,valence,danceability,acousticness,sp
 109,Ain't No Mountain High Enough,"Marvin Gaye, Tammi Terrell",soul,happy,0.6,130,0.8,0.66,0.43,7tqhbajSfrz2F7E1Z75ASX,features
 110,Ivy,Frank Ocean,soul,chill,0.39,116,0.47,0.57,0.79,2ZWlPOoWh0626oTaHrnl2a,features
 111,Envolver,Anitta,funk,moody,0.74,92,0.4,0.81,0.15,3IAfUEeaXRX9s9UdKOJrFI,features
-112,Still D.R.E.,"Dr. Dre, Snoop Dogg",funk,intense,0.78,93,0.53,0.82,0.16,503OTo2dSqe7qk76rgsbep,features
+112,Still D.R.E.,"Dr. Dre, Snoop Dogg",funk,happy,0.78,93,0.53,0.82,0.16,503OTo2dSqe7qk76rgsbep,features
 113,It Was A Good Day,Ice Cube,funk,happy,0.74,82,0.79,0.8,0.33,2qOm7ukLyHUXWyR4ZWLwxA,features
-114,Hit 'Em Up - Single Version,"2Pac, Outlawz",funk,moody,0.84,95,0.59,0.92,0.04,0Z2J91b2iTGLVTZC4fKgxf,features
-115,The Next Episode,"Dr. Dre, Snoop Dogg",funk,angry,0.91,95,0.31,0.92,0.03,4LwU4Vp6od3Sb08CsP99GC,features
+114,Hit 'Em Up - Single Version,"2Pac, Outlawz",funk,happy,0.84,95,0.59,0.92,0.04,0Z2J91b2iTGLVTZC4fKgxf,features
+115,The Next Episode,"Dr. Dre, Snoop Dogg",funk,intense,0.91,95,0.31,0.92,0.03,4LwU4Vp6od3Sb08CsP99GC,features
 116,The Reason,Hoobastank,funk,moody,0.67,83,0.07,0.47,0.01,77loZpT5Y5PRP1S451P9Yz,features
-117,Snow (Hey Oh),Red Hot Chili Peppers,funk,moody,0.9,105,0.6,0.43,0.12,2aibwv5hGXSgw7Yru8IYTO,features
+117,Snow (Hey Oh),Red Hot Chili Peppers,funk,happy,0.9,105,0.6,0.43,0.12,2aibwv5hGXSgw7Yru8IYTO,features
 118,Incendeia,MC Kevin o Chris,funk,relaxed,0.46,135,0.86,0.89,0.71,4m1mqQuy34Nzh0480VR364,features
 119,Killing In The Name,Rage Against The Machine,funk,happy,0.83,89,0.66,0.47,0.03,59WN2psjkt1tyaxjspN8fp,features
-120,Otherside,Red Hot Chili Peppers,funk,intense,0.8,123,0.51,0.46,0.0,64BbK9SFKH2jk86U3dGj2P,features
+120,Otherside,Red Hot Chili Peppers,funk,happy,0.8,123,0.51,0.46,0.0,64BbK9SFKH2jk86U3dGj2P,features
 121,Just the Two of Us (feat. Bill Withers),"Grover Washington, Jr., Bill Withers",jazz,chill,0.5,96,0.58,0.75,0.41,1ko2lVN0vKGUl9zrU0qSlT,features
 122,Don't Know Why,Norah Jones,jazz,peaceful,0.22,89,0.64,0.74,0.85,1zNXF2svmdlNxfS5XeNUgr,features
 123,Boogie Wonderland,"Earth, Wind & Fire, The Emotions",jazz,euphoric,0.76,132,0.96,0.8,0.08,6ztstiyZL6FXzh4aG46ZPD,features
 124,I Say a Little Prayer,Aretha Franklin,jazz,chill,0.35,133,0.5,0.59,0.48,3NfxSdJnVdon1axzloJgba,features
-125,At Last,Etta James,jazz,peaceful,0.35,87,0.33,0.27,0.55,4Hhv2vrOTy89HFRcjU3QOx,features
+125,At Last,Etta James,jazz,sad,0.35,87,0.33,0.27,0.55,4Hhv2vrOTy89HFRcjU3QOx,features
 126,Sway,Michael Bublé,jazz,happy,0.64,126,0.74,0.71,0.75,2ajUl8lBLAXOXNpG4NEPMz,features
 127,Come Away With Me,Norah Jones,jazz,sad,0.14,77,0.15,0.44,0.9,6jGnykaS6TkWp15utXSAeI,features
 128,Feeling Good,Michael Bublé,jazz,chill,0.55,115,0.48,0.54,0.53,1AM8QdDFZMq6SrrqUnuQ9P,features
 129,What A Wonderful World,Louis Armstrong,jazz,sad,0.26,108,0.19,0.4,0.79,1qCQTy0fTXerET4x8VHyr9,features
-130,Feeling Good,Nina Simone,jazz,peaceful,0.33,79,0.55,0.4,0.86,6Rqn2GFlmvmV4w9Ala0I1e,features
+130,Feeling Good,Nina Simone,jazz,chill,0.33,79,0.55,0.4,0.86,6Rqn2GFlmvmV4w9Ala0I1e,features
 131,Sweet Home Alabama,Lynyrd Skynyrd,blues,happy,0.6,98,0.89,0.6,0.18,7e89621JPkKaeDSTQ3avtg,features
 132,Cigarette Daydreams,Cage The Elephant,blues,moody,0.68,114,0.27,0.64,0.08,2tznHmp70DxMyr2XhWLOW0,features
 133,For What It's Worth,Buffalo Springfield,blues,relaxed,0.52,99,0.82,0.65,0.41,1qRA5BS78u3gME0loMl9AA,features
-134,All Along the Watchtower,Jimi Hendrix,blues,moody,0.81,113,0.56,0.44,0.0,2aoo2jlRnM3A0NyLQqMN2f,features
+134,All Along the Watchtower,Jimi Hendrix,blues,happy,0.81,113,0.56,0.44,0.0,2aoo2jlRnM3A0NyLQqMN2f,features
 135,Free Bird,Lynyrd Skynyrd,blues,angry,0.83,118,0.34,0.25,0.07,5EWPGh7jbTNO2wakv8LjUI,features
 136,I See Red,Everybody Loves an Outlaw,blues,sad,0.45,157,0.22,0.51,0.01,5MAK1nd8R6PWnle1Q1WJvh,features
 137,La Grange - 2005 Remaster,ZZ Top,blues,happy,0.64,81,0.61,0.55,0.0,70YvYr2hGlS01bKRIho1HM,features
-138,Johnny B. Goode,Chuck Berry,blues,happy,0.8,168,0.97,0.53,0.74,2QfiRTz5Yc8DdShCxG1tB2,features
+138,Johnny B. Goode,Chuck Berry,blues,euphoric,0.8,168,0.97,0.53,0.74,2QfiRTz5Yc8DdShCxG1tB2,features
 139,Baba O'Riley,The Who,blues,moody,0.72,117,0.15,0.49,0.31,3qiyyUfYe7CRYLucrPmulD,features
 140,(Sittin' On) the Dock of the Bay,Otis Redding,blues,chill,0.37,104,0.54,0.77,0.68,3zBhihYUHBmGd2bcQIobrF,features
 141,Experience,"Ludovico Einaudi, Daniel Hope, I Virtuosi Italiani",classical,sad,0.45,92,0.04,0.45,0.93,1BncfTJAWxrsxyT9culBrj,features
@@ -150,19 +150,19 @@ id,title,artist,genre,mood,energy,tempo_bpm,valence,danceability,acousticness,sp
 149,Fracture,Stephan Moccio,classical,sad,0.02,85,0.13,0.32,0.99,2m2GJpBjQNNphaCgBeoj7R,features
 150,"Sonata No. 14 ""Moonlight"" in C-Sharp Minor"", Op. 27 No. 2: I. Adagio sostenuto","Ludwig van Beethoven, Paul Lewis",classical,sad,0.01,171,0.15,0.18,0.99,3DNRdudZ2SstnDCVKFdXxG,features
 151,Somewhere Only We Know,Keane,piano,moody,0.67,172,0.3,0.45,0.06,1SKPmfSYaPsETbRHaiA18G,features
-152,I'm Still Standing,Elton John,piano,happy,0.9,177,0.77,0.5,0.36,1jDJFeK9x3OZboIAHsY9k2,features
+152,I'm Still Standing,Elton John,piano,euphoric,0.9,177,0.77,0.5,0.36,1jDJFeK9x3OZboIAHsY9k2,features
 153,Counting Stars,OneRepublic,piano,moody,0.7,122,0.48,0.66,0.07,2tpWsVSb9UEmDRxAl1zhX1,features
 154,Sunshine,OneRepublic,piano,euphoric,0.88,140,0.77,0.7,0.14,5r43qanLhUCdBj8HN3fa6B,features
 155,"Rocket Man (I Think It's Going To Be A Long, Long Time)",Elton John,piano,chill,0.53,137,0.34,0.6,0.43,3gdewACMIVMEWVbyb8O9sY,features
 156,How to Save a Life,The Fray,piano,moody,0.74,122,0.36,0.64,0.27,5fVZC9GiM4e8vu99W0Xf6J,features
-157,Your Song,Elton John,piano,peaceful,0.32,128,0.33,0.55,0.83,38zsOOcu31XbbYj9BIPUF1,features
+157,Your Song,Elton John,piano,sad,0.32,128,0.33,0.55,0.83,38zsOOcu31XbbYj9BIPUF1,features
 158,Vienna,Billy Joel,piano,chill,0.49,125,0.31,0.53,0.66,4U45aEWtQhrm8A5mxPaFZ7,features
 159,Uptown Girl,Billy Joel,piano,euphoric,0.94,129,0.79,0.7,0.08,5zA8vzDGqPl2AzZkEYQGKh,features
-160,Tiny Dancer,Elton John,piano,sad,0.43,145,0.28,0.41,0.38,2TVxnKdb3tqe1nhQWwwZCO,features
-161,Sunsetz,Cigarettes After Sex,ambient,sad,0.48,75,0.13,0.41,0.05,0SpkyS1Q4MD8GaVcP5YjT4,features
+160,Tiny Dancer,Elton John,piano,chill,0.43,145,0.28,0.41,0.38,2TVxnKdb3tqe1nhQWwwZCO,features
+161,Sunsetz,Cigarettes After Sex,ambient,chill,0.48,75,0.13,0.41,0.05,0SpkyS1Q4MD8GaVcP5YjT4,features
 162,K.,Cigarettes After Sex,ambient,chill,0.4,94,0.33,0.45,0.14,1FWsomP9StpCcXNWmJk8Cl,features
 163,Cry,Cigarettes After Sex,ambient,sad,0.4,143,0.16,0.41,0.76,3p4hRhMcb6ch8OLtATMaLw,features
-164,Sweet,Cigarettes After Sex,ambient,sad,0.51,97,0.12,0.45,0.35,6ilc4vQcwMPlvAHFfsTGng,features
+164,Sweet,Cigarettes After Sex,ambient,chill,0.51,97,0.12,0.45,0.35,6ilc4vQcwMPlvAHFfsTGng,features
 165,Anchor,Novo Amor,ambient,sad,0.41,117,0.13,0.46,0.81,7qH9Z4dJEN0l9bidizW7fq,features
 166,Glue,Bicep,ambient,intense,0.8,130,0.42,0.85,0.02,2aJDlirz6v2a4HREki98cP,features
 167,"Comptine d'un autre été, l'après-midi",Yann Tiersen,ambient,sad,0.19,101,0.05,0.48,0.99,14rZjW3RioG7WesZhYESso,features
@@ -179,52 +179,52 @@ id,title,artist,genre,mood,energy,tempo_bpm,valence,danceability,acousticness,sp
 178,Strummer Boy,Dusty Decks,lofi,focused,0.36,85,0.42,0.68,0.93,6iEEf0a4KOHbOsbJ4TslLY,genre
 179,r u kiddin me?,Wibke Komi,lofi,focused,0.46,174,0.21,0.59,0.28,06K21lIuMVgM5U8DpJTdOK,genre
 180,Youth,Ensidya,lofi,focused,0.13,78,0.26,0.68,0.51,0w1Bmnum1Fk0Unjy5Ok2ov,genre
-181,double take,dhruv,chill,sad,0.44,109,0.2,0.66,0.84,0QzuaeCEEOV40Pn7IvKEny,features
-182,NVMD,Denise Julia,chill,moody,0.67,98,0.42,0.76,0.09,7ArVzlFsFsQXNseVXmdOyk,features
-183,Hex,80purppp,chill,chill,0.4,110,0.48,0.84,0.87,7D7e6hm2LiNd6nLuJF6K9Q,features
-184,"Next Up - S4-E2, Pt. 1","JBee, Mixtape Madness",chill,chill,0.58,100,0.52,0.54,0.2,5wwPdWKbDEiybmWkZqsGGn,features
-185,At My Worst,Pink Sweat$,chill,relaxed,0.41,92,0.67,0.81,0.78,2MJz8BxxMsERULatmBikDH,features
-186,Losing Interest,"itssvd, Shiloh Dynasty",chill,chill,0.35,112,0.51,0.75,0.48,55XrFge2dEZwYzNl128DwN,features
-187,Happier Than Ever,ASTN,chill,sad,0.46,98,0.27,0.67,0.34,7es56D0QedGMsK39wl2yFX,features
-188,beside you,keshi,chill,happy,0.75,136,0.85,0.71,0.46,1Fhb9iJPufNMZSwupsXiRe,features
-189,Collide (feat. Tyga),"Justine Skye, Tyga",chill,sad,0.31,140,0.13,0.42,0.1,22I3h5AOENlH4CqXJsEbFR,features
-190,4am,JBee,chill,relaxed,0.48,140,0.62,0.86,0.62,3jTWd38NseaNnSuIK2Ybsp,features
-191,Herinneringen,Sohn Aelia,sleep,peaceful,0.0,74,0.06,0.07,0.99,0CMYUXTTTmI6Lwc0opH2XG,genre
-192,Ons,Huma,sleep,peaceful,0.02,76,0.05,0.11,0.96,07UDTaRYJAsIhUZTyZSUzM,genre
-193,Beautiful Imagination,Little Circuits,sleep,peaceful,0.03,90,0.06,0.1,0.8,5LEHlRPjGcZ5RdagAwXpHS,genre
-194,I et andet liv,Minik Knudsen,sleep,peaceful,0.01,75,0.11,0.07,0.99,48UNHWGzRfk4AOKrCJM7XJ,genre
-195,Hush,Yonatan Awate,sleep,peaceful,0.01,73,0.07,0.09,0.97,13CYT9XLC54qtyg0U8aqb7,genre
-196,Tiniebla,Pearl Melendez,sleep,peaceful,0.01,72,0.04,0.15,0.98,1uGy4uNI3SeVUien40Dtzo,genre
-197,Dans le noir,Charmaine D'Avis,sleep,peaceful,0.01,73,0.06,0.13,0.95,6oL6yOWVL8zJfwg2mlkMag,genre
-198,Neblinoso,Cameron Sinosa,sleep,peaceful,0.01,74,0.04,0.2,0.99,6uZF7xC32ewhpsm36IaM5T,genre
-199,Blanket of White,Sleepy Clouds,sleep,peaceful,0.0,73,0.14,0.13,0.99,2u3TXM5CwRovxFJZID2OuF,genre
-200,Mo Chroidhe,Mila Harper,sleep,peaceful,0.01,66,0.07,0.16,0.98,01yqm6MIIlCdOXCtrYJpRx,genre
-201,Atlantis,Seafret,folk,sad,0.48,166,0.21,0.4,0.05,1Fid2jjqsHViMX6xNH70hE,features
+181,double take,dhruv,pop,chill,0.44,109,0.2,0.66,0.84,0QzuaeCEEOV40Pn7IvKEny,genre
+182,NVMD,Denise Julia,other,moody,0.67,98,0.42,0.76,0.09,7ArVzlFsFsQXNseVXmdOyk,features
+183,Hex,80purppp,other,chill,0.4,110,0.48,0.84,0.87,7D7e6hm2LiNd6nLuJF6K9Q,genre
+184,"Next Up - S4-E2, Pt. 1","JBee, Mixtape Madness",other,chill,0.58,100,0.52,0.54,0.2,5wwPdWKbDEiybmWkZqsGGn,genre
+185,At My Worst,Pink Sweat$,pop,relaxed,0.41,92,0.67,0.81,0.78,2MJz8BxxMsERULatmBikDH,genre
+186,Losing Interest,"itssvd, Shiloh Dynasty",other,chill,0.35,112,0.51,0.75,0.48,55XrFge2dEZwYzNl128DwN,genre
+187,Happier Than Ever,ASTN,soul,chill,0.46,98,0.27,0.67,0.34,7es56D0QedGMsK39wl2yFX,genre
+188,beside you,keshi,other,happy,0.75,136,0.85,0.71,0.46,1Fhb9iJPufNMZSwupsXiRe,features
+189,Collide (feat. Tyga),"Justine Skye, Tyga",other,chill,0.31,140,0.13,0.42,0.1,22I3h5AOENlH4CqXJsEbFR,genre
+190,4am,JBee,other,relaxed,0.48,140,0.62,0.86,0.62,3jTWd38NseaNnSuIK2Ybsp,genre
+191,Herinneringen,Sohn Aelia,ambient,peaceful,0.0,74,0.06,0.07,0.99,0CMYUXTTTmI6Lwc0opH2XG,genre
+192,Ons,Huma,ambient,peaceful,0.02,76,0.05,0.11,0.96,07UDTaRYJAsIhUZTyZSUzM,genre
+193,Beautiful Imagination,Little Circuits,ambient,peaceful,0.03,90,0.06,0.1,0.8,5LEHlRPjGcZ5RdagAwXpHS,genre
+194,I et andet liv,Minik Knudsen,ambient,peaceful,0.01,75,0.11,0.07,0.99,48UNHWGzRfk4AOKrCJM7XJ,genre
+195,Hush,Yonatan Awate,ambient,peaceful,0.01,73,0.07,0.09,0.97,13CYT9XLC54qtyg0U8aqb7,genre
+196,Tiniebla,Pearl Melendez,ambient,peaceful,0.01,72,0.04,0.15,0.98,1uGy4uNI3SeVUien40Dtzo,genre
+197,Dans le noir,Charmaine D'Avis,ambient,peaceful,0.01,73,0.06,0.13,0.95,6oL6yOWVL8zJfwg2mlkMag,genre
+198,Neblinoso,Cameron Sinosa,ambient,peaceful,0.01,74,0.04,0.2,0.99,6uZF7xC32ewhpsm36IaM5T,genre
+199,Blanket of White,Sleepy Clouds,ambient,peaceful,0.0,73,0.14,0.13,0.99,2u3TXM5CwRovxFJZID2OuF,genre
+200,Mo Chroidhe,Mila Harper,ambient,peaceful,0.01,66,0.07,0.16,0.98,01yqm6MIIlCdOXCtrYJpRx,genre
+201,Atlantis,Seafret,folk,chill,0.48,166,0.21,0.4,0.05,1Fid2jjqsHViMX6xNH70hE,features
 202,Hotel California - 2013 Remaster,Eagles,folk,relaxed,0.51,147,0.61,0.58,0.01,40riOy7x9W7GXjyGp4pjAv,features
 203,The Night We Met,Lord Huron,folk,sad,0.37,87,0.1,0.54,0.97,3hRV0jL3vUpRrcy398teAU,features
 204,Riptide,Vance Joy,folk,moody,0.73,102,0.51,0.48,0.43,7yq4Qj7cqayVTp3FF9CWbm,features
 205,Little Talks,Of Monsters and Men,folk,intense,0.76,103,0.42,0.46,0.02,2ihCaVdNZmnHZWt0fvAM7B,features
-206,Brown Eyed Girl,Van Morrison,folk,relaxed,0.58,151,0.91,0.49,0.18,3yrSvpt2l1xhsV9Em88Pul,features
+206,Brown Eyed Girl,Van Morrison,folk,happy,0.58,151,0.91,0.49,0.18,3yrSvpt2l1xhsV9Em88Pul,features
 207,Ho Hey,The Lumineers,folk,chill,0.47,80,0.42,0.68,0.77,1K3LRUEcUz5FMtPYyg0F45,features
 208,Budapest,George Ezra,folk,chill,0.46,128,0.39,0.72,0.08,2ixsaeFioXJmMgkkbd4uj1,features
-209,Ophelia,The Lumineers,folk,chill,0.57,76,0.57,0.66,0.61,5NORWMFC27ywGSZxi8uquP,features
+209,Ophelia,The Lumineers,folk,moody,0.57,76,0.57,0.66,0.61,5NORWMFC27ywGSZxi8uquP,features
 210,Fast Car,Tracy Chapman,folk,sad,0.29,104,0.19,0.71,0.31,2M9ro2krNb7nr7HSprkEgo,features
 211,Hold On,Chord Overstreet,acoustic,sad,0.44,120,0.17,0.62,0.47,5vjLSffimiIP26QG5WcN2K,features
 212,I'm Yours,Jason Mraz,acoustic,relaxed,0.44,151,0.71,0.7,0.56,1EzrEOXmMH3G43AXT1y7pA,features
 213,Pano,Zack Tabudlo,acoustic,chill,0.46,175,0.41,0.38,0.87,08MFgEQeVLF37EyZ7jcwLc,features
 214,Lucky,"Jason Mraz, Colbie Caillat",acoustic,relaxed,0.41,130,0.67,0.62,0.29,0IktbUcnAGrvD03AWnz3Q8,features
-215,Give Me Your Forever,Zack Tabudlo,acoustic,chill,0.36,100,0.3,0.63,0.28,4mzP5mHkRvGxdhdGdAH7EJ,features
+215,Give Me Your Forever,Zack Tabudlo,acoustic,sad,0.36,100,0.3,0.63,0.28,4mzP5mHkRvGxdhdGdAH7EJ,features
 216,Say Something,"A Great Big World, Christina Aguilera",acoustic,sad,0.15,141,0.08,0.41,0.86,6Vc5wAMmXdKIAM7WUoEb7N,features
-217,Love Song,Sara Bareilles,acoustic,moody,0.79,123,0.57,0.58,0.02,4E6cwWJWZw2zWf7VFbH7wf,features
+217,Love Song,Sara Bareilles,acoustic,happy,0.79,123,0.57,0.58,0.02,4E6cwWJWZw2zWf7VFbH7wf,features
 218,Asan Ka Na Ba,Zack Tabudlo,acoustic,intense,0.77,106,0.49,0.68,0.15,5MYPzdIWgx3pMLRGlq2fVq,features
 219,Comedy,Gen Hoshino,acoustic,relaxed,0.46,88,0.71,0.68,0.03,5SuOikwiRyPMVoIQDJUgSV,features
-220,Suddenly I See,KT Tunstall,acoustic,happy,0.77,100,0.66,0.59,0.23,5p9XWUdvbUzmPCukOmwoU3,features
+220,Suddenly I See,KT Tunstall,acoustic,euphoric,0.77,100,0.66,0.59,0.23,5p9XWUdvbUzmPCukOmwoU3,features
 221,Something in the Orange,Zach Bryan,country,sad,0.19,175,0.15,0.37,0.56,3WMj8moIAXJhHsyLaqIIHI,features
-222,You Proof,Morgan Wallen,country,happy,0.85,120,0.64,0.73,0.25,5uU1uuyaUIBOiiUSQG7Wl3,features
+222,You Proof,Morgan Wallen,country,euphoric,0.85,120,0.64,0.73,0.25,5uU1uuyaUIBOiiUSQG7Wl3,features
 223,Have You Ever Seen The Rain,Creedence Clearwater Revival,country,happy,0.7,116,0.77,0.74,0.07,2LawezPeJhN4AWuSB0GtAU,features
-224,Rock and A Hard Place,Bailey Zimmerman,country,chill,0.57,122,0.39,0.58,0.58,4686eQ81DEswHa90bcdlC9,features
+224,Rock and A Hard Place,Bailey Zimmerman,country,moody,0.57,122,0.39,0.58,0.58,4686eQ81DEswHa90bcdlC9,features
 225,Wasted On You,Morgan Wallen,country,moody,0.66,196,0.25,0.51,0.37,3cBsEDNhFI9E82vPj3kvi3,features
-226,She Had Me At Heads Carolina,Cole Swindell,country,happy,0.91,135,0.72,0.61,0.12,200x8ONbPfFzByUr3fVz46,features
+226,She Had Me At Heads Carolina,Cole Swindell,country,euphoric,0.91,135,0.72,0.61,0.12,200x8ONbPfFzByUr3fVz46,features
 227,The Kind of Love We Make,Luke Combs,country,moody,0.74,102,0.46,0.61,0.02,28n8z9IQKyjMPxmvYMBqZa,features
 228,Fortunate Son,Creedence Clearwater Revival,country,happy,0.66,133,0.66,0.64,0.2,4BP3uh0hFLFRb5cjsgLqDh,features
 229,Tennessee Whiskey,Chris Stapleton,country,chill,0.37,49,0.51,0.39,0.2,3fqwjXwUGN6vbzIwvyFMhx,features
@@ -240,62 +240,62 @@ id,title,artist,genre,mood,energy,tempo_bpm,valence,danceability,acousticness,sp
 239,Old Number Seven,The Devil Makes Three,bluegrass,relaxed,0.43,142,0.89,0.57,0.2,7FqrsV0vBwNiQNQI6jfzni,features
 240,Sixteen Tons,Tennessee Ernie Ford,bluegrass,peaceful,0.25,144,0.41,0.67,0.76,4KM77RUl2IKdXGhtOBbKIS,features
 241,Where Are You Now,"Lost Frequencies, Calum Scott",edm,moody,0.64,121,0.26,0.67,0.52,3uUuGVFu1V7jTQL60S1r8z,features
-242,Numb,"Marshmello, Khalid",edm,happy,0.77,120,0.63,0.91,0.12,10xV5l9nhLvFpR8mqzs0bL,features
+242,Numb,"Marshmello, Khalid",edm,euphoric,0.77,120,0.63,0.91,0.12,10xV5l9nhLvFpR8mqzs0bL,features
 243,Belly Dancer,"Imanbek, BYOR",edm,intense,0.8,122,0.42,0.84,0.06,7fZBQnc0zXwVybgCIrQQil,features
-244,The Nights,Avicii,edm,happy,0.83,126,0.65,0.53,0.02,0ct6r3EGTcMLPtrXHDvVjc,features
+244,The Nights,Avicii,edm,euphoric,0.83,126,0.65,0.53,0.02,0ct6r3EGTcMLPtrXHDvVjc,features
 245,The Motto,"Tiësto, Ava Max",edm,intense,0.76,118,0.46,0.75,0.03,18asYwWugKjjsihZ0YvRxO,features
-246,Wake Me Up,Avicii,edm,happy,0.78,124,0.64,0.53,0.0,0nrRP2bk19rLc0orkWPQk2,features
+246,Wake Me Up,Avicii,edm,euphoric,0.78,124,0.64,0.53,0.0,0nrRP2bk19rLc0orkWPQk2,features
 247,Crazy What Love Can Do,"David Guetta, Becky Hill, Ella Henderson",edm,moody,0.71,123,0.46,0.6,0.03,1WCEAGGRD066z2Q89ObXTq,features
-248,Words (feat. Zara Larsson),"Alesso, Zara Larsson",edm,chill,0.59,124,0.44,0.74,0.02,1bgKMxPQU7JIZEhNsM1vFs,features
-249,Bad Memories (feat. Elley Duhé & FAST BOY),"MEDUZA, James Carter, Elley Duhé, FAST BOY",edm,happy,0.77,124,0.66,0.61,0.12,3rb0tMq42WfggucPm0HHkA,features
+248,Words (feat. Zara Larsson),"Alesso, Zara Larsson",edm,moody,0.59,124,0.44,0.74,0.02,1bgKMxPQU7JIZEhNsM1vFs,features
+249,Bad Memories (feat. Elley Duhé & FAST BOY),"MEDUZA, James Carter, Elley Duhé, FAST BOY",edm,euphoric,0.77,124,0.66,0.61,0.12,3rb0tMq42WfggucPm0HHkA,features
 250,Leave Before You Love Me (with Jonas Brothers),"Marshmello, Jonas Brothers",edm,happy,0.74,120,0.64,0.72,0.0,4qu63nuBpdn0qHUHuObEj1,features
 251,Ferrari,"James Hype, Miggy Dela Rosa",house,happy,0.69,125,0.69,0.85,0.01,4zN21mbAuaD0WqtmaTZZeP,features
-252,One Kiss (with Dua Lipa),"Calvin Harris, Dua Lipa",house,moody,0.86,124,0.59,0.79,0.04,7ef4DlsgrMEH11cDZd32M6,features
+252,One Kiss (with Dua Lipa),"Calvin Harris, Dua Lipa",house,happy,0.86,124,0.59,0.79,0.04,7ef4DlsgrMEH11cDZd32M6,features
 253,Something Just Like This,"The Chainsmokers, Coldplay",house,moody,0.64,103,0.45,0.62,0.05,6RUKPb4LETWmmr3iAEQktW,features
-254,Don't Be Shy,"Tiësto, KAROL G",house,intense,0.79,120,0.51,0.77,0.2,0bI7K9Becu2dtXK1Q3cZNB,features
+254,Don't Be Shy,"Tiësto, KAROL G",house,happy,0.79,120,0.51,0.77,0.2,0bI7K9Becu2dtXK1Q3cZNB,features
 255,Hot In It,"Tiësto, Charli XCX",house,euphoric,0.84,123,0.72,0.75,0.0,3Z7CaxQkqbIs1rewKi6v4W,features
 256,goosebumps,Travis Scott,house,moody,0.73,130,0.43,0.84,0.08,6gBFPUFcJLzWGx4lenP6h2,features
 257,Closer,"The Chainsmokers, Halsey",house,relaxed,0.52,95,0.66,0.75,0.41,7BKLCZ1jbUBVqRi2FVlTVw,features
 258,Deep Down (feat. Never Dull),"Alok, Ella Eyre, Kenny Dope, Never Dull",house,euphoric,0.82,126,0.89,0.69,0.01,7MIhUdNJtaOnDmC5nBC1fb,features
 259,Moth To A Flame (with The Weeknd),"Swedish House Mafia, The Weeknd",house,moody,0.66,120,0.1,0.55,0.0,0VO8gYVDSwM1Qdd2GsMoYK,features
-260,21 Reasons (feat. Ella Henderson),"Nathan Dawe, Ella Henderson",house,happy,0.79,124,0.78,0.62,0.02,1RF02Cf80mTaeNXG2P2boR,features
+260,21 Reasons (feat. Ella Henderson),"Nathan Dawe, Ella Henderson",house,euphoric,0.79,124,0.78,0.62,0.02,1RF02Cf80mTaeNXG2P2boR,features
 261,Glory Box,Portishead,trip hop,sad,0.43,120,0.21,0.51,0.18,3Ty7OTBNSigGEpeW2PqcsC,features
 262,Teardrop,Massive Attack,trip hop,sad,0.42,77,0.22,0.61,0.02,67Hna13dNDkZvBpTXRIaOJ,features
 263,Who Is She ?,I Monster,trip hop,angry,0.8,153,0.1,0.39,0.08,1QxcWlk8PivolUaWcpAoNq,features
-264,Six Days - Remix,"DJ Shadow, Mos Def",trip hop,happy,0.94,172,0.72,0.64,0.04,5j3QqRGflS4o5jbsFSwKW1,features
-265,Missing - Todd Terry Remix / Radio Edit,Everything But The Girl,trip hop,happy,0.85,124,0.65,0.74,0.02,1IsvXZXAV9EBC4hBKW6yDN,features
+264,Six Days - Remix,"DJ Shadow, Mos Def",trip hop,euphoric,0.94,172,0.72,0.64,0.04,5j3QqRGflS4o5jbsFSwKW1,features
+265,Missing - Todd Terry Remix / Radio Edit,Everything But The Girl,trip hop,euphoric,0.85,124,0.65,0.74,0.02,1IsvXZXAV9EBC4hBKW6yDN,features
 266,You Wish,Nightmares On Wax,trip hop,peaceful,0.24,103,0.42,0.77,0.72,2MddqD0MryxIAKS03raHsz,features
-267,Unfinished Sympathy - 2012 Mix/Master,Massive Attack,trip hop,happy,0.83,114,0.7,0.59,0.04,0j5FJJOmmnXPd0XajFWkMF,features
+267,Unfinished Sympathy - 2012 Mix/Master,Massive Attack,trip hop,euphoric,0.83,114,0.7,0.59,0.04,0j5FJJOmmnXPd0XajFWkMF,features
 268,Playground Love,"Air, Gordon Tracks",trip hop,sad,0.42,143,0.12,0.33,0.27,052z2UsE2wPrHsBJ9tly0g,features
 269,Breathe,"Télépopmusik, Angela McCluskey",trip hop,happy,0.68,114,0.62,0.68,0.39,0uKrhHBDUQ4w5fv4qwOubP,features
 270,Roads,Portishead,trip hop,sad,0.29,76,0.19,0.61,0.78,2sW8fmnISifQTRgnRrQTYW,features
 271,La Bachata,Manuel Turizo,latin,happy,0.68,125,0.85,0.83,0.58,5ww2BF9slyYgNOk37BlC4u,features
 272,Tití Me Preguntó,Bad Bunny,latin,moody,0.71,107,0.19,0.65,0.1,1IHWl5LamUGEuP4ozKQSXZ,features
 273,Me Porto Bonito,"Bad Bunny, Chencho Corleone",latin,moody,0.71,92,0.42,0.91,0.09,6Sq7ltF9Qa7SNFBsV5Cogx,features
-274,Efecto,Bad Bunny,latin,sad,0.47,98,0.23,0.8,0.14,5Eax0qFko2dh7Rl2lYs3bx,features
+274,Efecto,Bad Bunny,latin,chill,0.47,98,0.23,0.8,0.14,5Eax0qFko2dh7Rl2lYs3bx,features
 275,Ojitos Lindos,"Bad Bunny, Bomba Estéreo",latin,moody,0.69,80,0.27,0.65,0.08,3k3NWokhRRkEPhCzPmV8TW,features
 276,Moscow Mule,Bad Bunny,latin,moody,0.67,100,0.29,0.8,0.29,6Xom58OOXk2SoU711L2IXO,features
 277,Neverita,Bad Bunny,latin,chill,0.5,122,0.43,0.88,0.07,31i56LZnwE6uSu3exoHjtB,features
 278,Tarot,"Bad Bunny, Jhayco",latin,moody,0.68,114,0.42,0.8,0.02,41oY4WCTj5kccfesTVFnvN,features
 279,Caile,Luar La L,latin,intense,0.76,122,0.46,0.7,0.3,6i1g5ZRmJZAkDwBaUZ3f2i,features
-280,LOKERA,"Rauw Alejandro, Lyanno, Brray",latin,moody,0.83,102,0.58,0.83,0.21,79HZAZNnOE97rb2hnI0XQr,features
+280,LOKERA,"Rauw Alejandro, Lyanno, Brray",latin,happy,0.83,102,0.58,0.83,0.21,79HZAZNnOE97rb2hnI0XQr,features
 281,PROVENZA,KAROL G,reggae,chill,0.52,111,0.53,0.87,0.66,7dSZ6zGTQx66c2GF91xCrb,features
-282,La Corriente,"Bad Bunny, Tony Dize",reggae,moody,0.79,196,0.58,0.66,0.23,1797zYiX4cKosMH836X9Gt,features
-283,GATÚBELA,"KAROL G, Maldy",reggae,angry,0.86,93,0.34,0.63,0.26,1ga4PztXOIw1yBbdUt2X8v,features
+282,La Corriente,"Bad Bunny, Tony Dize",reggae,happy,0.79,196,0.58,0.66,0.23,1797zYiX4cKosMH836X9Gt,features
+283,GATÚBELA,"KAROL G, Maldy",reggae,intense,0.86,93,0.34,0.63,0.26,1ga4PztXOIw1yBbdUt2X8v,features
 284,Party,"Bad Bunny, Rauw Alejandro",reggae,intense,0.8,97,0.47,0.83,0.02,4tYFy8ALRjIZvnvSLw5lxN,features
 285,LA CANCIÓN,"J Balvin, Bad Bunny",reggae,moody,0.65,176,0.43,0.75,0.15,0fea68AdmYNygeTGI4RC18,features
 286,La Llevo Al Cielo (Ft. Ñengo Flow),"Chris Jedi, Anuel AA, Chencho Corleone, Ñengo Flow",reggae,euphoric,0.84,170,0.77,0.8,0.1,6DoL1yYIwEW7VZMRaJhoJI,features
 287,Yonaguni,Bad Bunny,reggae,moody,0.65,180,0.44,0.64,0.28,2JPLbjOn0wPCngEot2STUS,features
-288,Feliz Cumpleaños Ferxxo,Feid,reggae,chill,0.55,95,0.57,0.87,0.1,3kUq4sBcmxhnOtNysZ9yrp,features
+288,Feliz Cumpleaños Ferxxo,Feid,reggae,moody,0.55,95,0.57,0.87,0.1,3kUq4sBcmxhnOtNysZ9yrp,features
 289,Lo Siento BB:/ (with Bad Bunny & Julieta Venegas),"Tainy, Bad Bunny, Julieta Venegas",reggae,moody,0.7,170,0.14,0.64,0.09,4gzsuuZypVbxs0Af1LSZyB,features
-290,Un Ratito,Bad Bunny,reggae,sad,0.55,93,0.22,0.79,0.3,5CzixCxDkRXX9mScCmah8O,features
-291,"Living Life, In The Night","Cheriimoya, Sierra Kidd",sad,sad,0.5,143,0.3,0.62,0.82,2kx5sQgmjYug0GiDh1a4sU,genre
-292,death bed (coffee for your head),"Powfu, beabadoobee",sad,sad,0.43,144,0.35,0.73,0.73,7eJMfftS33KTjuF7lTsMCx,genre
-293,Get You The Moon (feat. Snøw),"Kina, Snøw",sad,sad,0.23,119,0.09,0.5,0.72,4ZLzoOkj0MPWrTLvooIuaa,genre
-294,Can We Kiss Forever?,"Kina, Adriana Proenza",sad,sad,0.13,110,0.12,0.52,0.89,58wyJLv6yH1La9NIZPl3ne,genre
-295,MEMORIES!,347aidan,sad,sad,0.38,155,0.31,0.83,0.76,27XMmSWSOXJ7eVb40tH93T,genre
-296,By the Sword,iamjakehill,sad,sad,0.76,160,0.78,0.69,0.02,3HsFSrIsbO54TFDfG66pZm,genre
-297,Dead and Cold,SadBoyProlific,sad,sad,0.47,88,0.72,0.62,0.87,33LizV83s7z1gwtmLiKlmv,genre
-298,Pain,Josh A,sad,sad,0.51,75,0.61,0.79,0.53,39LJCSHy7nB1akjmhMQ7Y7,genre
-299,Dancing in My Room,347aidan,sad,sad,0.41,120,0.76,0.98,0.67,6Pgmqg15yVexuOgtzuxwoX,genre
-300,MARCELINE,Lil God Dan,sad,sad,0.81,124,0.6,0.75,0.15,17zEBtrjKKa2hwk9CxWIkX,genre
+290,Un Ratito,Bad Bunny,reggae,chill,0.55,93,0.22,0.79,0.3,5CzixCxDkRXX9mScCmah8O,features
+291,"Living Life, In The Night","Cheriimoya, Sierra Kidd",other,sad,0.5,143,0.3,0.62,0.82,2kx5sQgmjYug0GiDh1a4sU,genre
+292,death bed (coffee for your head),"Powfu, beabadoobee",other,sad,0.43,144,0.35,0.73,0.73,7eJMfftS33KTjuF7lTsMCx,genre
+293,Get You The Moon (feat. Snøw),"Kina, Snøw",other,sad,0.23,119,0.09,0.5,0.72,4ZLzoOkj0MPWrTLvooIuaa,genre
+294,Can We Kiss Forever?,"Kina, Adriana Proenza",other,sad,0.13,110,0.12,0.52,0.89,58wyJLv6yH1La9NIZPl3ne,genre
+295,MEMORIES!,347aidan,other,sad,0.38,155,0.31,0.83,0.76,27XMmSWSOXJ7eVb40tH93T,genre
+296,By the Sword,iamjakehill,other,euphoric,0.76,160,0.78,0.69,0.02,3HsFSrIsbO54TFDfG66pZm,features
+297,Dead and Cold,SadBoyProlific,other,relaxed,0.47,88,0.72,0.62,0.87,33LizV83s7z1gwtmLiKlmv,features
+298,Pain,Josh A,other,relaxed,0.51,75,0.61,0.79,0.53,39LJCSHy7nB1akjmhMQ7Y7,features
+299,Dancing in My Room,347aidan,other,relaxed,0.41,120,0.76,0.98,0.67,6Pgmqg15yVexuOgtzuxwoX,features
+300,MARCELINE,Lil God Dan,other,happy,0.81,124,0.6,0.75,0.15,17zEBtrjKKa2hwk9CxWIkX,features

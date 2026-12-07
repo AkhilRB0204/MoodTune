@@ -11,10 +11,13 @@ https://huggingface.co/datasets/maharshipandya/spotify-tracks-dataset
 stopped offering audio features to new apps (Nov 2024).
 
 Every number in the output comes straight from the dataset. Nothing is invented:
-  - genre: the dataset's genre, relabelled for VibeMatch (GENRES below).
+  - genre: the dataset's genre, relabelled for VibeMatch (GENRES below). The dataset's
+           "sad", "sleep" and "chill" genres describe a mood, not a style: their tracks get
+           the real genre they are also listed under in the dataset, else a fallback
+           (sleep -> ambient, sad/chill -> other). See genre_for.
   - mood:  set by a fixed rule (mood_for), recorded in the mood_source column:
-           "genre" when the genre itself names the mood (study, sleep, sad),
-           "features" when it comes from energy and valence.
+           "genre" when the dataset genre settles the mood (study, or a fitting mood hint),
+           "features" when it comes from energy, valence and danceability.
 The output is deterministic: the same dataset and options always give the same file.
 """
 
@@ -46,9 +49,10 @@ GENRES: Dict[str, str] = {
     "reggae": "reggae", "sad": "sad",
 }
 
-# Genres whose name is a mood that fits their tracks. Spotify's "romance" genre (mostly
-# classic Russian songs) and "happy" genre (happy hardcore) were checked and left out.
-GENRE_MOODS = {"study": "focused", "sleep": "peaceful", "sad": "sad"}
+# Dataset genres that are really mood hints, and the genre label to use when the track isn't
+# also listed under a real genre. Spotify's "romance" genre (mostly classic Russian songs) and
+# "happy" genre (happy hardcore) were checked and left out of the catalog.
+MOOD_HINT_GENRES = {"sad": "other", "sleep": "ambient", "chill": "other"}
 
 # Not music: noise and sound-effect tracks found in the sleep and ambient genres.
 NOT_MUSIC = re.compile(r"\bnoise\b|\bsleep aid\b|\b(?:rain|ocean|nature|fan|womb|water) sounds?\b|\bloopable\b|"
@@ -59,42 +63,79 @@ FIELDS = ["id", "title", "artist", "genre", "mood", "energy", "tempo_bpm", "vale
           "acousticness", "spotify_id", "mood_source"]
 
 
-def mood_for(dataset_genre: str, energy: float, valence: float, danceability: float) -> Tuple[str, str]:
-    """(mood, mood_source). A genre that names its mood wins; otherwise energy and valence decide.
+def mood_from_features(energy: float, valence: float, danceability: float) -> str:
+    """The audio-feature rule, checked top to bottom.
 
-        energy >= 0.8, valence < 0.35                      angry
-        energy >= 0.75, valence >= 0.7, danceability >= 0.65   euphoric
-        energy >= 0.75, valence < 0.55                     intense
-        energy >= 0.6,  valence >= 0.6                     happy
-        energy >= 0.6                                      moody
-        valence < 0.3                                      sad
-        energy < 0.35                                      peaceful
+    High energy (>= 0.75):
+        energy >= 0.8, valence < 0.4, danceability < 0.5   angry     (metal, punk, hardcore)
+        valence >= 0.6, danceability >= 0.5                euphoric
+        valence < 0.5                                      intense   (incl. dark dance tracks)
+        otherwise                                          happy
+    Medium energy (0.55 - 0.75):
+        valence >= 0.6                                     happy
+        otherwise                                          moody
+    Low energy (< 0.55):
+        valence < 0.25, energy < 0.45                      sad
+        energy < 0.3                                       peaceful
         valence >= 0.6                                     relaxed
+        valence < 0.4, energy < 0.4                        sad
         otherwise                                          chill
 
-    Moods that audio can't show (romantic, nostalgic, confident) are never assigned.
+    Low valence alone never makes a song angry or sad: a danceable high-energy track
+    in a minor key is intense, and a sad label needs low energy too.
     """
-    if dataset_genre in GENRE_MOODS:
-        return GENRE_MOODS[dataset_genre], "genre"
-    if energy >= 0.8 and valence < 0.35:
-        mood = "angry"
-    elif energy >= 0.75 and valence >= 0.7 and danceability >= 0.65:
-        mood = "euphoric"
-    elif energy >= 0.75 and valence < 0.55:
-        mood = "intense"
-    elif energy >= 0.6 and valence >= 0.6:
-        mood = "happy"
-    elif energy >= 0.6:
-        mood = "moody"
-    elif valence < 0.3:
-        mood = "sad"
-    elif energy < 0.35:
-        mood = "peaceful"
-    elif valence >= 0.6:
-        mood = "relaxed"
-    else:
-        mood = "chill"
-    return mood, "features"
+    if energy >= 0.75:
+        if energy >= 0.8 and valence < 0.4 and danceability < 0.5:
+            return "angry"
+        if valence >= 0.6 and danceability >= 0.5:
+            return "euphoric"
+        if valence < 0.5:
+            return "intense"
+        return "happy"
+    if energy >= 0.55:
+        return "happy" if valence >= 0.6 else "moody"
+    if valence < 0.25 and energy < 0.45:
+        return "sad"
+    if energy < 0.3:
+        return "peaceful"
+    if valence >= 0.6:
+        return "relaxed"
+    if valence < 0.4 and energy < 0.4:
+        return "sad"
+    return "chill"
+
+
+def mood_for(dataset_genre: str, energy: float, valence: float, danceability: float) -> Tuple[str, str]:
+    """(mood, mood_source). The dataset genre settles the mood when it is a fitting hint;
+    otherwise mood_from_features decides. Moods that audio can't show (romantic,
+    nostalgic, confident) are never assigned.
+
+        study                      focused    (lo-fi study beats)
+        sleep and energy < 0.5     peaceful
+        sad and valence < 0.5      sad
+        chill and energy < 0.6     relaxed if valence >= 0.6, else chill
+    A hint the features contradict (an upbeat track in "sad") is ignored.
+    """
+    if dataset_genre == "study":
+        return "focused", "genre"
+    if dataset_genre == "sleep" and energy < 0.5:
+        return "peaceful", "genre"
+    if dataset_genre == "sad" and valence < 0.5:
+        return "sad", "genre"
+    if dataset_genre == "chill" and energy < 0.6:
+        return ("relaxed" if valence >= 0.6 else "chill"), "genre"
+    return mood_from_features(energy, valence, danceability), "features"
+
+
+def genre_for(dataset_genre: str, track_id: str, listed_under: Dict[str, List[str]]) -> str:
+    """The VibeMatch genre label. A mood-hint genre (sad, sleep, chill) is replaced by the first
+    real catalog genre the same track is listed under in the dataset, else its fallback."""
+    if dataset_genre not in MOOD_HINT_GENRES:
+        return GENRES[dataset_genre]
+    for other in listed_under.get(track_id, []):
+        if other not in MOOD_HINT_GENRES and other in GENRES:
+            return GENRES[other]
+    return MOOD_HINT_GENRES[dataset_genre]
 
 
 def _key(text: str) -> str:
@@ -118,12 +159,17 @@ def _usable(row: Dict) -> bool:
 def build(rows: List[Dict], per_genre: int) -> List[Dict]:
     """Pick the most popular usable tracks in each genre; one copy of each song."""
     by_genre: Dict[str, List[Dict]] = {g: [] for g in GENRES}
+    listed_under: Dict[str, List[str]] = {}  # track_id -> catalog genres it appears under, in GENRES order
+    order = {g: i for i, g in enumerate(GENRES)}
     for row in rows:
         if row.get("track_genre") in by_genre and _usable(row):
             by_genre[row["track_genre"]].append(row)
+            listed_under.setdefault(row["track_id"], []).append(row["track_genre"])
+    for genres in listed_under.values():
+        genres.sort(key=order.__getitem__)
 
     seen_ids, seen_songs, catalog = set(), set(), []
-    for dataset_genre, label in GENRES.items():
+    for dataset_genre in GENRES:
         candidates = sorted(by_genre[dataset_genre], key=lambda r: (-int(float(r["popularity"] or 0)), r["track_id"]))
         picked = 0
         for row in candidates:
@@ -139,7 +185,8 @@ def build(rows: List[Dict], per_genre: int) -> List[Dict]:
             danceability = float(row["danceability"])
             mood, source = mood_for(dataset_genre, energy, valence, danceability)
             catalog.append({
-                "id": len(catalog) + 1, "title": row["track_name"].strip(), "artist": artist, "genre": label,
+                "id": len(catalog) + 1, "title": row["track_name"].strip(), "artist": artist,
+                "genre": genre_for(dataset_genre, row["track_id"], listed_under),
                 "mood": mood, "energy": round(energy, 2), "tempo_bpm": round(float(row["tempo"])),
                 "valence": round(valence, 2), "danceability": round(danceability, 2),
                 "acousticness": round(float(row["acousticness"]), 2), "spotify_id": row["track_id"],

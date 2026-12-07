@@ -277,37 +277,65 @@ Step 4: final answer passed check_answer()
 ---
 ## Song Catalog: Real Songs
 
-VibeMatch originally used 20 made-up songs. `data/songs.csv` is now **300 real songs in 30 genres**, built by `src/build_catalog.py` from the [Spotify Tracks Dataset](https://huggingface.co/datasets/maharshipandya/spotify-tracks-dataset) by Maharshi Pandya (Hugging Face, BSD license). That dataset has about 114,000 tracks whose audio features (energy, valence, danceability, acousticness, tempo) were collected from Spotify's Web API before Spotify stopped giving those features to new apps in November 2024.
+VibeMatch originally used 20 made-up songs. `data/songs.csv` is now **300 real songs in 28 genres** (10 from each of 30 dataset genres), built by `src/build_catalog.py` from the [Spotify Tracks Dataset](https://huggingface.co/datasets/maharshipandya/spotify-tracks-dataset) by Maharshi Pandya (Hugging Face, BSD license). That dataset has about 114,000 tracks whose audio features (energy, valence, danceability, acousticness, tempo) were collected from Spotify's Web API before Spotify stopped giving those features to new apps in November 2024.
 
 **Nothing in the catalog is invented.** Every number comes straight from the dataset; the script only picks, relabels and rounds.
 
 | Column | Where it comes from |
 |---|---|
 | `title`, `artist` | The dataset. Several artists are joined with commas. |
-| `genre` | The dataset's genre, relabelled for VibeMatch (`hip-hop` → `hip hop`, `r-n-b` → `r&b`, and so on). Spotify's `study` genre, which is lo-fi beats, becomes `lofi`. |
+| `genre` | The dataset's genre, relabelled for VibeMatch (`hip-hop` → `hip hop`, `r-n-b` → `r&b`, and so on). Spotify's `study` genre, which is lo-fi beats, becomes `lofi`. The dataset's `sad`, `sleep` and `chill` "genres" describe a mood, not a style, so they never appear as genres. Instead, their tracks get the real genre they're also listed under in the dataset (for example `pop` or `soul`). If there's no such genre, they get a fallback: `sleep` → `ambient`; `sad` and `chill` → `other`. |
 | `energy`, `valence`, `danceability`, `acousticness`, `tempo_bpm` | The dataset, rounded. |
 | `mood` | A fixed rule, explained below. |
-| `mood_source` | `genre` or `features`: which part of the rule set the mood. |
+| `mood_source` | `genre` or `features`: whether the dataset genre or the audio features set the mood. |
 | `spotify_id` | The dataset's track ID, so Spotify links work without searching. |
 
 **How a song's mood is set.** The dataset has no mood column, so the script combines two sources:
 
-1. **Genre, where the genre names the mood:** `study` → focused, `sleep` → peaceful, `sad` → sad. Spotify's `romance` genre (mostly classic Russian songs) and `happy` genre (happy hardcore) were checked by hand and left out, because their names don't describe their tracks.
-2. **Otherwise, energy and valence**, checked in this order:
+1. **The dataset genre, when it's a mood hint the features agree with.** A hint is ignored when the audio contradicts it, such as an upbeat, high-valence track filed under `sad`.
 
-| Rule | Mood |
-|---|---|
-| energy ≥ 0.8 and valence < 0.35 | angry |
-| energy ≥ 0.75, valence ≥ 0.7 and danceability ≥ 0.65 | euphoric |
-| energy ≥ 0.75 and valence < 0.55 | intense |
-| energy ≥ 0.6 and valence ≥ 0.6 | happy |
-| energy ≥ 0.6 | moody |
-| valence < 0.3 | sad |
-| energy < 0.35 | peaceful |
-| valence ≥ 0.6 | relaxed |
-| anything else | chill |
+| Dataset genre | Condition | Mood |
+|---|---|---|
+| `study` (lo-fi beats) | always | focused |
+| `sleep` | energy < 0.5 | peaceful |
+| `sad` | valence < 0.5 | sad |
+| `chill` | energy < 0.6 | relaxed if valence ≥ 0.6, otherwise chill |
 
-Moods that audio can't show (romantic, nostalgic, confident) are never assigned. A romantic request still works through the knowledge base's numeric targets (medium energy, warm valence) instead of a mood label.
+   Spotify's `romance` genre (mostly classic Russian songs) and `happy` genre (happy hardcore) were checked by hand and left out, because their names don't describe their tracks.
+
+2. **Otherwise, energy, valence and danceability**, checked top to bottom within each energy band:
+
+| Energy | Rule | Mood |
+|---|---|---|
+| high (≥ 0.75) | energy ≥ 0.8, valence < 0.4 **and danceability < 0.5** | angry |
+| | valence ≥ 0.6 and danceability ≥ 0.5 | euphoric |
+| | valence < 0.5 | intense |
+| | anything else | happy |
+| medium (0.55–0.75) | valence ≥ 0.6 | happy |
+| | anything else | moody |
+| low (< 0.55) | valence < 0.25 and energy < 0.45 | sad |
+| | energy < 0.3 | peaceful |
+| | valence ≥ 0.6 | relaxed |
+| | valence < 0.4 and energy < 0.4 | sad |
+| | anything else | chill |
+
+**Why the rule is shaped this way.** Spotify's valence is low for many dance tracks written in a minor key. An earlier version of the rule used valence alone, so it called club hits like "I'm Good (Blue)" by David Guetta (energy 0.96, valence 0.30, danceability 0.56) *angry*. It also made *sad* the largest mood: 58 of 300 songs, because any low-valence song below 0.6 energy counted.
+
+The rule now has three safeguards:
+- **Angry needs low danceability as well,** which leaves mostly rock and metal: Chop Suey!, Bring Me To Life, Numb, Everlong.
+- **Dark, danceable tracks** are *intense*.
+- **Sad needs low energy too.**
+
+**The result** (300 songs, every Spotify ID kept, 90 moods changed):
+
+| | happy | chill | euphoric | moody | sad | intense | peaceful | relaxed | focused | angry |
+|---|---|---|---|---|---|---|---|---|---|---|
+| **Before** | 54 | 36 | 16 | 48 | 58 | 22 | 26 | 19 | 10 | 11 |
+| **After** | 48 | 47 | 45 | 44 | 40 | 21 | 20 | 18 | 10 | 7 |
+
+No mood covers more than 16% of the catalog, and a test fails if any mood goes above 25%.
+
+**Moods that audio can't show** (romantic, nostalgic, confident) are never assigned. Romantic requests use the knowledge base's numeric targets instead (medium energy, warm valence). The romantic note doesn't ask for a "romantic" mood: no real song has that label, so the mood-family rule would give the points to *sad* songs, the nearest mood, instead.
 
 **Which songs are picked.** In each genre, the script takes the most popular tracks and skips:
 - tracks it has already used, including re-releases and the same track listed under another genre,
@@ -327,7 +355,8 @@ python -m src.build_catalog --per-genre 25     # 750 songs
 **Limits of this data:**
 - **Loose genre labels.** The genre labels are the dataset's own and are sometimes loose: Bon Jovi is filed under metal, and Bad Bunny under reggae.
 - **Snapshot.** The data is a snapshot from about 2022, so there are no newer songs.
-- **Spotify's estimates.** Valence and energy are Spotify's estimates. A rule built on them can disagree with a listener; for example, "Mr. Brightside" comes out *angry* (energy 0.92, valence 0.23).
+- **Spotify's estimates.** Valence, energy and danceability are Spotify's estimates, and a fixed rule built on them can still disagree with a listener. "Mr. Brightside" (energy 0.91, valence 0.24, danceability 0.35) and "Free Bird" (whose long guitar solo scores as loud and dark) both come out *angry*.
+- **Mood hints are coarse.** Songs from the dataset's `sad` and `chill` genres that aren't listed under any real genre get the genre `other` (17 of 300 songs).
 - **Spotify's terms.** The dataset's audio features came from Spotify's API. Spotify's Developer Terms limit reusing API data, so this catalog is for a non-commercial class project.
 
 **The original 20 songs** now live in `tests/fixtures/demo_songs.csv`, and the tests use them, so the tests don't change when the catalog is rebuilt. The sample outputs, profile demo and experiment results further down were recorded on those 20 songs. To reproduce them, add `VIBEMATCH_SONGS=tests/fixtures/demo_songs.csv` to `.env`, or put it in front of any command. The reliability evaluation passes 12/12 on both catalogs (offline, with all 11 answers grounded).

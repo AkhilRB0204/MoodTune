@@ -50,16 +50,22 @@ Every recommendation comes with its reasons, like "genre match (+2.00)" or "simi
 ### Current catalog: real songs
 
 - **Source:** `data/songs.csv` is built by `src/build_catalog.py` from the [Spotify Tracks Dataset](https://huggingface.co/datasets/maharshipandya/spotify-tracks-dataset) by Maharshi Pandya (Hugging Face, BSD license). Its audio features were collected from Spotify's Web API before Spotify stopped offering them to new apps in November 2024.
-- **Size:** 300 songs by default: the 10 most popular usable tracks in each of 30 genres. The size is adjustable with `--per-genre`.
+- **Size:** 300 songs by default: the 10 most popular usable tracks from each of 30 dataset genres, which become 28 catalog genres. The size is adjustable with `--per-genre`.
 - **Grounding:** every number comes straight from the dataset. Nothing was written by hand or by AI.
-- **Genre:** the dataset's genre, renamed (Spotify's `study` genre, which is lo-fi beats, becomes `lofi`).
-- **Mood:** a fixed rule. Three genres name their mood directly (study → focused, sleep → peaceful, sad → sad); for everything else, energy and valence decide. The `mood_source` column records which one set it. The rule can produce 10 moods: sad 58, happy 54, moody 48, chill 36, peaceful 26, intense 22, relaxed 19, euphoric 16, angry 11 and focused 10. It never assigns romantic, nostalgic or confident, because audio features can't show them.
+- **Genre:** the dataset's genre, renamed (Spotify's `study` genre, which is lo-fi beats, becomes `lofi`). The dataset's `sad`, `sleep` and `chill` genres are mood hints rather than styles. Their tracks take the real genre they're also listed under; otherwise `sleep` becomes `ambient`, and `sad` and `chill` become `other` (17 songs).
+- **Mood:** a fixed rule (see the README's Song Catalog section).
+  - **Mood hints first.** A mood-hint genre sets the mood when the features agree (study → focused, sleep → peaceful, sad → sad, chill → chill or relaxed).
+  - **Otherwise the audio decides.** Energy, valence and danceability set the mood. Angry needs high energy, low valence *and* low danceability, so dark dance tracks come out intense; sad needs low energy as well as low valence.
+  - **Result:** happy 48, chill 47, euphoric 45, moody 44, sad 40, intense 21, peaceful 20, relaxed 18, focused 10, angry 7. No mood is above 16%.
+  - **Never assigned:** romantic, nostalgic or confident, because audio features can't show them.
+  - **Tracked:** the `mood_source` column records whether the genre or the features set each mood.
+- **Earlier rule:** a first version used valence alone. It labelled club hits like "I'm Good (Blue)" angry and made sad the largest mood (58 songs), and was replaced.
 - **Filtered out:** duplicates and re-releases, clips under 1 minute, loops over 10 minutes, spoken word, and white-noise or nature-sound tracks.
 
 **Limits of the real catalog:**
 - **Loose genre labels.** The genres are the dataset's own and sometimes loose: Bon Jovi is filed under metal, and Bad Bunny under reggae.
 - **Popularity bias.** Picking the most popular tracks favors mainstream hits, and the 2022 snapshot has nothing newer.
-- **Moods are estimates.** Valence and energy are Spotify's estimates, so the mood rule can disagree with listeners. For example, "Mr. Brightside" comes out *angry*.
+- **Moods are estimates.** Valence, energy and danceability are Spotify's estimates, so the mood rule can disagree with listeners. For example, "Mr. Brightside" and "Free Bird" come out *angry*.
 - **Spotify's terms.** Spotify's Developer Terms restrict reusing API data, so this catalog is for non-commercial coursework only.
 
 ### Original catalog: 20 made-up songs (now the test fixture)
