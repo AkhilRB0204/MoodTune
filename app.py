@@ -134,6 +134,7 @@ def new_vibe_check() -> None:
     st.session_state["vibe_answers"] = {}
     st.session_state["vibe_adjustments"] = []
     st.session_state["vibe_result"] = None
+    st.session_state["vibe_notice"] = ""
 
 
 def answer_vibe(question: str, choice: str) -> None:
@@ -143,9 +144,15 @@ def answer_vibe(question: str, choice: str) -> None:
 def not_quite() -> None:
     """'Not quite' menu: nudge the targets and re-rank, keeping the answers."""
     choice = st.session_state.get("vibe_not_quite")
-    if choice:
-        st.session_state["vibe_adjustments"] = [*st.session_state["vibe_adjustments"], choice]
-        st.session_state["vibe_result"] = None
+    st.session_state["vibe_notice"] = ""
+    if not choice:
+        return
+    if not vibe_check.changes_anything(st.session_state["vibe_answers"], st.session_state["vibe_adjustments"], choice):
+        st.session_state["vibe_notice"] = (f"Your vibe is already as far as it goes in that direction, so "
+                                           f"“{choice.lower()}” can't change the songs. Try another option.")
+        return
+    st.session_state["vibe_adjustments"] = [*st.session_state["vibe_adjustments"], choice]
+    st.session_state["vibe_result"] = None
 
 
 def swatch(colors) -> str:
@@ -398,6 +405,8 @@ with tab_vibe:
             st.subheader(f"Your vibe: {vibe_label}")
             if vibe_adjustments:
                 st.caption("Adjusted: " + ", then ".join(a.lower() for a in vibe_adjustments))
+            if st.session_state.get("vibe_notice"):
+                st.info(st.session_state["vibe_notice"], icon=":material/info:")
             show_songs(vibe_result, spotify_config)
 
             st.markdown("**How your answers shaped this**")

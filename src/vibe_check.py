@@ -120,6 +120,12 @@ def final_targets(answers: Dict[str, str], adjustments: List[str]) -> Dict[str, 
     return targets
 
 
+def changes_anything(answers: Dict[str, str], adjustments: List[str], name: str) -> bool:
+    """False when one more "Not quite" choice can't move the targets (they are already at the limit)."""
+    current = final_targets(answers, adjustments)
+    return adjust(current, name) != current
+
+
 # ------------------------------------------------------------------ mood
 
 def mood_centroids(songs: List[Dict]) -> Dict[str, Dict[str, float]]:

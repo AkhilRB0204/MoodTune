@@ -77,6 +77,14 @@ def test_not_quite_moves_the_target_the_right_way(name, target, direction):
     assert (after[target] - MIDDLE[target]) * direction > 0
 
 
+def test_not_quite_at_the_limit_is_reported_as_no_change():
+    maxed = {"sky": "sunrise", "place": "crowded party", "pace": "sprint", "palette": "neon", "puzzle": "spark"}
+    assert vc.compute_targets(maxed)["energy"] == 1.0 and vc.compute_targets(maxed)["valence"] == 1.0
+    assert not vc.changes_anything(maxed, [], "More upbeat")  # nothing left to raise
+    assert vc.changes_anything(maxed, [], "Calmer")
+    assert vc.changes_anything(CALM, [], "More upbeat")
+
+
 def test_not_quite_changes_the_songs_without_new_answers():
     answers = {"sky": "overcast", "place": "beach at dusk", "pace": "walk", "palette": "pastel", "puzzle": "ember"}
     _, before, _ = vc.recommend(answers, [], REAL_SONGS, KB)
