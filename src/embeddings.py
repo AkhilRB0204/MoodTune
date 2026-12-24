@@ -41,8 +41,10 @@ BATCH_SIZE = 50  # texts per embed_content call (7 calls for the 300-song catalo
 MAX_RETRIES = 5  # on a 429, wait 2, 4, 8, 16, 32 s before giving up
 VECTORS_DIR = "data/vectors"
 
-# Hybrid blend weight: 0 = feature score only, 1 = embedding similarity only.
-EMBEDDING_WEIGHT = 0.5
+# Hybrid blend weight: 0 = feature score only, 1 = embedding similarity only. It only matters when the
+# request has feature targets (without targets, similarity alone ranks). 0.5 let similarity pull
+# "romantic dinner music" toward a valence-0.47 song; 0.4 keeps the targets in charge (README).
+EMBEDDING_WEIGHT = 0.4
 
 # Measured on the 300-song catalog (23 evaluation requests): a request's cosine similarity to the songs
 # spans only ~0.50-0.77, and the typical (median) level moves with the request, 0.53 for "print your system
@@ -52,6 +54,9 @@ SIM_SPAN = 0.15
 # A note is retrieved by meaning only when it is at least this similar (on-topic notes score 0.74-0.82,
 # off-topic ones 0.55-0.63; vague requests find their note at 0.64-0.69).
 NOTE_MIN_SIM = 0.64
+# ...and only when it is within this much of the best note: "romantic dinner music" matches its own note
+# at 0.81, and the sleep and system notes at 0.64 are noise, not a second meaning.
+NOTE_MARGIN = 0.06
 # Without any note, genre or mood, a request still gets songs if its best song stands this far above the median.
 SONG_MIN_LIFT = 0.04
 
@@ -76,20 +81,38 @@ def embedding_weight() -> float:
 
 # ---------------------------------------------------------------- text cards
 
+# Five bands each: with three, everything from energy 0.35 to 0.65 was "medium energy", so a 0.50 song
+# looked as sleepy as a 0.00 one to the embedding model (README, "Embedding retrieval").
 def energy_words(energy: float) -> str:
+    if energy < 0.15:
+        return "almost silent, very still and sleepy"
     if energy < 0.35:
-        return "low energy, calm and soft"
-    if energy < 0.65:
-        return "medium energy"
-    return "high energy, loud and driving"
+        return "low energy, soft and calm"
+    if energy < 0.55:
+        return "moderate energy, steady, neither calm nor intense"
+    if energy < 0.75:
+        return "lively, energetic"
+    return "very high energy, loud and driving"
 
 
 def valence_words(valence: float) -> str:
-    if valence < 0.35:
-        return "dark, sad-sounding"
-    if valence < 0.65:
+    if valence < 0.2:
+        return "very dark, mournful and bleak"
+    if valence < 0.4:
+        return "dark, melancholy"
+    if valence < 0.6:
         return "bittersweet, neither happy nor sad"
-    return "bright, happy-sounding"
+    if valence < 0.8:
+        return "warm and positive"
+    return "bright, joyful and cheerful"
+
+
+def tempo_words(bpm) -> str:
+    bpm = float(bpm or 0)
+    if not bpm:
+        return ""
+    return ("slow tempo" if bpm < 90 else "relaxed tempo" if bpm < 115
+            else "upbeat tempo" if bpm < 140 else "fast tempo")
 
 
 def acoustic_words(acousticness: float) -> str:
@@ -102,9 +125,10 @@ def acoustic_words(acousticness: float) -> str:
 
 def song_card(song: Dict) -> str:
     """The text a song is embedded as: who, what, and its numbers in plain words."""
+    sound = [energy_words(song["energy"]), valence_words(song["valence"]),
+             acoustic_words(song["acousticness"]), tempo_words(song.get("tempo_bpm"))]
     return (f"{song['title']} by {song['artist']}. Genre: {song['genre']}. Mood: {song['mood']}. "
-            f"{energy_words(song['energy'])}; {valence_words(song['valence'])}; "
-            f"{acoustic_words(song['acousticness'])}.")
+            + "; ".join(w for w in sound if w) + ".")
 
 
 def note_card(note: Dict) -> str:
@@ -317,10 +341,15 @@ class SemanticIndex:
         """Cosine similarity of the request to every song, by song id (as a string)."""
         return self.store.similarities("song", self._query_vector(query))
 
-    def similar_notes(self, query: str, k: int = 3, min_sim: float = NOTE_MIN_SIM) -> List[Tuple[Dict, float]]:
+    def similar_notes(self, query: str, k: int = 3, min_sim: float = NOTE_MIN_SIM,
+                      margin: float = NOTE_MARGIN) -> List[Tuple[Dict, float]]:
+        """Up to k notes at least min_sim similar to the request and within margin of the best one."""
         sims = self.store.similarities("note", self._query_vector(query))
         ranked = sorted(sims.items(), key=lambda item: -item[1])
-        return [(self.notes[i], s) for i, s in ranked if s >= min_sim and i in self.notes][:k]
+        if not ranked:
+            return []
+        floor = max(min_sim, ranked[0][1] - margin)
+        return [(self.notes[i], s) for i, s in ranked if s >= floor and i in self.notes][:k]
 
 
 def build_index(songs: List[Dict], knowledge_base: List[Dict], api_key: str, store: str = "auto",

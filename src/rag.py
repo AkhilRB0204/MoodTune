@@ -601,7 +601,12 @@ def ask(
             query, index, "features" if gibberish else retrieval)
         keyword_notes = [] if used == "embeddings" else retrieve_notes(query, knowledge_base)
         notes = (keyword_notes + [n for n in meaning_notes if n not in keyword_notes])[:3]
-        prefs = build_prefs(query, notes, songs)
+        # Notes found by meaning set targets only when no keyword note did, so a loosely related note (sleep,
+        # for "romantic dinner music") can't overwrite the request's targets; and only when one note is the
+        # clear match. When several are about as close (campfire: drive, sleep, acoustic), picking one's
+        # targets is a guess, so the request is ranked by similarity alone. Either way they stay as context.
+        clear_meaning = meaning_notes if len(meaning_notes) == 1 else []
+        prefs = build_prefs(query, keyword_notes or clear_meaning, songs)
         close_song = bool(sims) and max(sims.values()) - embeddings.baseline(sims) >= embeddings.SONG_MIN_LIFT
         if not notes and not prefs["genre"] and not prefs["mood"] and not close_song:
             why = ("Request looks like gibberish or emoji only" if gibberish
