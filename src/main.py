@@ -24,11 +24,15 @@ from pathlib import Path
 # Works both as `python -m src.main` and `python src/main.py`.
 try:
     from src.agent import ask_agent
-    from src.rag import ask, check_api_key, load_knowledge_base, make_client, songs_path
+    from src.embeddings import RETRIEVAL_LABELS, RETRIEVAL_MODES, EmbeddingError, build_index
+    from src.rag import (ask, check_api_key, find_gemini_key, load_knowledge_base, make_client, resolve_retrieval,
+                         songs_path)
     from src.recommender import load_songs, recommend_songs
 except ImportError:
     from agent import ask_agent
-    from rag import ask, check_api_key, load_knowledge_base, make_client, songs_path
+    from embeddings import RETRIEVAL_LABELS, RETRIEVAL_MODES, EmbeddingError, build_index
+    from rag import (ask, check_api_key, find_gemini_key, load_knowledge_base, make_client, resolve_retrieval,
+                     songs_path)
     from recommender import load_songs, recommend_songs
 
 SOURCE_LABELS = {
@@ -106,7 +110,9 @@ def print_rag_result(result) -> None:
     label = SOURCE_LABELS.get(result.source, result.source).format(model=result.model or "AI model")
     print(f"Answer ({label}):")
     print(result.answer)
-    print("\nBased on retrieved notes:")
+    print("\nHow this was picked:")
+    print(f"  Retrieval mode: {RETRIEVAL_LABELS.get(result.retrieval, result.retrieval)}")
+    print("Based on retrieved notes:")
     for note in result.notes or [{"title": "(none)"}]:
         print(f"  - {note['title']}")
     print("Based on retrieved songs:")
@@ -139,11 +145,15 @@ def run_profiles(songs: list) -> None:
         print_recommendations(name, user_prefs, recommendations)
 
 
-def run_request(query: str, songs: list, knowledge_base: list, client, agent: bool = False) -> None:
+def run_request(query: str, songs: list, knowledge_base: list, client, agent: bool = False,
+                retrieval: str = "features", index=None) -> None:
     """Answer one free-text request; report bad input instead of crashing."""
-    answer_fn = ask_agent if agent else ask
     try:
-        print_rag_result(answer_fn(query, songs, knowledge_base, client))
+        if agent:
+            result = ask_agent(query, songs, knowledge_base, client)
+        else:
+            result = ask(query, songs, knowledge_base, client, retrieval=retrieval, index=index)
+        print_rag_result(result)
     except ValueError as error:
         print(f"Sorry: {error}\n")
 
@@ -153,7 +163,11 @@ def main(argv=None) -> int:
     parser.add_argument("request", nargs="*", help="what you want to listen to, in plain English")
     parser.add_argument("--profiles", action="store_true", help="run the original 8-profile demo")
     parser.add_argument("--agent", action="store_true", help="agentic mode: the model plans, calls tools, checks picks")
-    parser.add_argument("--offline", action="store_true", help="do not call an AI model; use template answers")
+    parser.add_argument("--offline", action="store_true",
+                        help="no network: template answers and feature retrieval")
+    parser.add_argument("--retrieval", choices=RETRIEVAL_MODES,
+                        help="how songs are ranked: features, embeddings or hybrid "
+                             "(default: hybrid when GEMINI_API_KEY is set, features offline)")
     parser.add_argument("-v", "--verbose", action="store_true", help="print log messages to the screen")
     args = parser.parse_args(argv)
     setup_logging(args.verbose)
@@ -184,8 +198,20 @@ def main(argv=None) -> int:
         logger.info("Model check passed: %s", message)
         print(f"{message}\n")
 
+    gemini_key = "" if args.offline else find_gemini_key()
+    retrieval = resolve_retrieval(args.retrieval, args.offline, bool(gemini_key))
+    index = None
+    if retrieval != "features" and not args.agent:
+        try:
+            index = build_index(songs, knowledge_base, gemini_key)
+        except EmbeddingError as error:
+            logger.error("Could not build the semantic index: %s", error)
+            print(f"Embeddings unavailable ({error}); using feature retrieval.\n")
+            retrieval = "features"
+    print(f"Retrieval: {RETRIEVAL_LABELS[retrieval if not args.agent else 'features']}\n")
+
     if args.request:
-        run_request(" ".join(args.request), songs, knowledge_base, client, args.agent)
+        run_request(" ".join(args.request), songs, knowledge_base, client, args.agent, retrieval, index)
         return 0
 
     while True:
@@ -196,7 +222,7 @@ def main(argv=None) -> int:
             break
         if not query:
             break
-        run_request(query, songs, knowledge_base, client, args.agent)
+        run_request(query, songs, knowledge_base, client, args.agent, retrieval, index)
     return 0
 
 

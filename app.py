@@ -19,7 +19,9 @@ os.chdir(ROOT)  # data/ and logs/ paths are relative to the project folder
 from src.agent import ask_agent  # noqa: E402
 from src.explain import picked_songs, plain_reason, split_answer  # noqa: E402
 from src.main import PROFILES, setup_logging  # noqa: E402
-from src.rag import ask, choose_client, find_api_key, load_knowledge_base, songs_path  # noqa: E402
+from src.embeddings import RETRIEVAL_LABELS, RETRIEVAL_MODES, EmbeddingError, build_index  # noqa: E402
+from src.rag import (ask, choose_client, find_api_key, find_gemini_key, load_knowledge_base,  # noqa: E402
+                     resolve_retrieval, songs_path)
 from src.recommender import load_songs, recommend_songs  # noqa: E402
 from src import spotify  # noqa: E402
 
@@ -58,6 +60,16 @@ def load_data(path: str):
 def provider_status(provider: str, claude_key: str):
     """The checked ProviderChoice for a provider (client, caption, error). Cached 30 s."""
     return choose_client(provider, api_key=claude_key or None)
+
+
+@st.cache_resource(show_spinner="Embedding the catalog (cached after the first run)...")
+def semantic_index(path: str, gemini_key: str):
+    """The embedded songs and notes for embedding/hybrid retrieval, or None if embedding fails."""
+    songs, knowledge_base = load_data(path)
+    try:
+        return build_index(songs, knowledge_base, gemini_key)
+    except EmbeddingError:
+        return None
 
 
 def songs_table(candidates):
@@ -194,6 +206,18 @@ with st.sidebar:
             "Anthropic API key (optional)", type="password",
             help="Overrides ANTHROPIC_API_KEY from .env for this session only; never saved.",
         ).strip()
+    gemini_key = "" if provider == "offline" else find_gemini_key()
+    default_retrieval = resolve_retrieval(None, provider == "offline", bool(gemini_key))
+    retrieval = st.radio(
+        "Retrieval", list(RETRIEVAL_MODES), index=RETRIEVAL_MODES.index(default_retrieval), horizontal=True,
+        disabled=not gemini_key or mode == "Agent",
+        help="features: genre, mood and energy targets (no network). embeddings: Gemini embeddings of the request "
+             "vs. each song. hybrid: both blended. Embeddings need GEMINI_API_KEY; agent mode always uses features.",
+    )
+    retrieval = resolve_retrieval(retrieval, provider == "offline", bool(gemini_key))
+    index = semantic_index(SONGS_FILE, gemini_key) if retrieval != "features" and mode != "Agent" else None
+    if retrieval != "features" and index is None and mode != "Agent":
+        st.caption("Embeddings unavailable right now: using feature retrieval.")
     choice = provider_status(provider, find_api_key(api_key) if provider == "claude" else "")
     client = choice.client
     st.caption(f"Active: {choice.caption}")
@@ -221,10 +245,13 @@ with tab_ask:
     if submitted or st.session_state.pop("run_example", False):
         # Keep the answer in the session so buttons below it (Save to Spotify) don't wipe it.
         st.session_state.pop("result", None)
-        answer_fn = ask_agent if mode == "Agent" else ask
         try:
             with st.spinner("The agent is planning and checking..." if mode == "Agent" else "Retrieving and generating..."):
-                st.session_state["result"] = (answer_fn(query, songs, knowledge_base, client), mode)
+                if mode == "Agent":
+                    answer = ask_agent(query, songs, knowledge_base, client)
+                else:
+                    answer = ask(query, songs, knowledge_base, client, retrieval=retrieval, index=index)
+                st.session_state["result"] = (answer, mode)
         except ValueError as error:
             st.warning(str(error))
         except Exception as error:  # never show a raw traceback to the user
@@ -277,6 +304,7 @@ with tab_ask:
 
         with st.expander("How this was picked", expanded=False):
             st.caption(f"Mode: {result_mode}. {label}.")
+            st.markdown(f"**Retrieval mode:** {RETRIEVAL_LABELS.get(result.retrieval, result.retrieval)}")
             if result.candidates:
                 st.markdown("**Retrieved notes**")
                 if result.notes:

@@ -32,14 +32,18 @@ from typing import Callable, Dict, List, Optional, Tuple
 
 try:
     from src.agent import ask_agent
-    from src.rag import (MAX_QUERY_CHARS, PICK_PATTERN, ask, check_answer, load_knowledge_base, make_client,
-                         model_name, songs_path)
-    from src.recommender import GENRE_WEIGHT, MOOD_FAMILIES, MOOD_WEIGHT, NUMERIC_WEIGHTS, load_songs
+    from src.embeddings import RETRIEVAL_MODES, build_index
+    from src.rag import (MAX_QUERY_CHARS, PICK_PATTERN, ask, check_answer, clean_query, find_gemini_key,
+                         load_knowledge_base,
+                         make_client, match_confidence, model_name, resolve_retrieval, songs_path)
+    from src.recommender import MOOD_FAMILIES, load_songs
 except ImportError:
     from agent import ask_agent
-    from rag import (MAX_QUERY_CHARS, PICK_PATTERN, ask, check_answer, load_knowledge_base, make_client,
-                     model_name, songs_path)
-    from recommender import GENRE_WEIGHT, MOOD_FAMILIES, MOOD_WEIGHT, NUMERIC_WEIGHTS, load_songs
+    from embeddings import RETRIEVAL_MODES, build_index
+    from rag import (MAX_QUERY_CHARS, PICK_PATTERN, ask, check_answer, clean_query, find_gemini_key,
+                     load_knowledge_base,
+                     make_client, match_confidence, model_name, resolve_retrieval, songs_path)
+    from recommender import MOOD_FAMILIES, load_songs
 
 CALM_MOODS = set(MOOD_FAMILIES["calm"])
 WEAK_FIT_WORDS = re.compile(r"couldn't|could not|can't|cannot|weak|no polka|not (?:a|an|in|available)|"
@@ -197,24 +201,38 @@ CASES = [
 # Cases that name real artists, so they only make sense on the real catalog (data/songs.csv).
 REAL_CATALOG_ONLY = {"artist"}
 
+# Vague, descriptive requests with no mood, genre or knowledge-base tag words: the keyword path
+# understands none of them, so they measure what embedding retrieval adds (python -m src.evaluate --compare).
+VAGUE_CASES = [
+    ("campfire", "something to hum along to around a campfire under the stars",
+     "at least 2 of 3 picks acousticness >= 0.5",
+     at_least(2, lambda s: s["acousticness"] >= 0.5, "acousticness >= 0.5")),
+    ("last mile", "the last mile of a marathon when my legs are burning",
+     "every pick energy >= 0.75", every(lambda s: s["energy"] >= 0.75, "all energy >= 0.75")),
+    ("goodbye", "staring out a train window after saying goodbye",
+     "first pick sad (mood sad, or valence <= 0.35 and energy <= 0.6)", first_pick(is_sad, "sad")),
+    ("lazy afternoon", "a slow lazy Sunday afternoon with nowhere to be",
+     "every pick energy <= 0.5", every(lambda s: s["energy"] <= 0.5, "all energy <= 0.5")),
+    ("first warm day", "the first warm day of summer, grinning for no reason",
+     "at least 2 of 3 picks valence >= 0.6",
+     at_least(2, lambda s: s["valence"] >= 0.6, "valence >= 0.6")),
+]
+
 
 def confidence(result) -> float:
-    """Top retrieval score divided by the best score possible for the targets used."""
-    prefs = result.prefs or {}
-    best = (GENRE_WEIGHT if prefs.get("genre") else 0) + (MOOD_WEIGHT if prefs.get("mood") else 0)
-    best += sum(weight for key, weight in NUMERIC_WEIGHTS.items() if key in prefs)
-    if not best or not result.candidates:
-        return 0.0
-    return round(min(1.0, max(score for _, score, _ in result.candidates) / best), 2)
+    """Features: top score / best score possible for the targets used. Embeddings or hybrid: top blended score."""
+    return match_confidence(result.prefs or {}, result.candidates, getattr(result, "retrieval", "features"))
 
 
-def run_case(case, songs, knowledge_base, client, agent: bool) -> Dict:
+def run_case(case, songs, knowledge_base, client, agent: bool, retrieval: str = "features", index=None) -> Dict:
     case_id, request, criterion, check = case
     row = {"id": case_id, "request": request, "criterion": criterion}
-    answer_fn = ask_agent if agent else ask
     start = time.perf_counter()
     try:
-        result = answer_fn(request, songs, knowledge_base, client)
+        if agent:
+            result = ask_agent(request, songs, knowledge_base, client)
+        else:
+            result = ask(request, songs, knowledge_base, client, retrieval=retrieval, index=index)
     except ValueError as error:
         row.update(seconds=round(time.perf_counter() - start, 1), rejected=True,
                    passed=check is None, detail=f"rejected: {error}")
@@ -236,6 +254,7 @@ def run_case(case, songs, knowledge_base, client, agent: bool) -> Dict:
         first_try=result.source in ("claude", "agent") and "failed" not in log,
         fallback=result.source == "fallback",
         confidence=confidence(result),
+        retrieval=getattr(result, "retrieval", "features"),
         passed=passed,
         detail=detail,
         answer=result.answer,
@@ -292,12 +311,66 @@ def to_traces(rows: List[Dict], label: str) -> str:
     return "\n".join(parts)
 
 
+def compare_table(by_mode: Dict[str, List[Dict]]) -> str:
+    """One row per case, one column per retrieval mode, plus totals. Cells: result, confidence, top pick.
+    A case that passes with features but fails in another mode is marked "worse"."""
+    modes = list(by_mode)
+    lines = ["| Case | " + " | ".join(modes) + " |", "|---|" + "---|" * len(modes)]
+    for n, base in enumerate(by_mode[modes[0]]):
+        cells = []
+        for mode in modes:
+            r = by_mode[mode][n]
+            mark = "Pass" if r["passed"] else ("**Fail (worse)**" if base["passed"] and mode != modes[0] else "Fail")
+            top = r.get("picks", [None])[0] if r.get("picks") else ("clarified" if r.get("source") == "clarify" else "-")
+            conf = f" {r['confidence']:.2f}" if "confidence" in r else ""
+            cells.append(f"{mark}{conf}, {str(top).replace('|', '/')}")
+        lines.append(f"| {base['id']} | " + " | ".join(cells) + " |")
+    totals = []
+    for mode in modes:
+        rows = by_mode[mode]
+        answered = [r for r in rows if "confidence" in r]
+        avg = sum(r["confidence"] for r in answered) / max(len(answered), 1)
+        totals.append(f"**{sum(r['passed'] for r in rows)}/{len(rows)}** passed, avg conf {avg:.2f}")
+    lines.append("| **Total** | " + " | ".join(totals) + " |")
+    return "\n".join(lines)
+
+
+def compare(songs, knowledge_base, pause: float = 0) -> str:
+    """All cases (the 18 + the vague ones) in each retrieval mode, with template answers so only retrieval differs."""
+    key = find_gemini_key()
+    if not key:
+        raise SystemExit("--compare needs GEMINI_API_KEY for the embedding modes.")
+    index = build_index(songs, knowledge_base, key)
+    queries = []
+    for _, request, _, _ in CASES + VAGUE_CASES:
+        try:
+            queries.append(clean_query(request))
+        except ValueError:
+            pass
+    index.warm(queries)
+    by_mode = {}
+    for mode in RETRIEVAL_MODES:
+        rows = []
+        for number, case in enumerate(CASES + VAGUE_CASES):
+            if pause and number and mode != "features":
+                time.sleep(pause)
+            rows.append(run_case(case, songs, knowledge_base, None, False, retrieval=mode, index=index))
+        print(f"  {mode:<11} {sum(r['passed'] for r in rows)}/{len(rows)} passed", file=sys.stderr)
+        by_mode[mode] = rows
+    return compare_table(by_mode)
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     parser = argparse.ArgumentParser(description="Measure MoodTune's reliability on fixed test requests.")
     parser.add_argument("--agent", action="store_true", help="evaluate agent mode instead of RAG")
     parser.add_argument("--offline", action="store_true", help="no AI model; evaluate the template answers")
     parser.add_argument("--no-notes", action="store_true",
                         help="run without the knowledge base, to measure what the notes add")
+    parser.add_argument("--retrieval", choices=RETRIEVAL_MODES,
+                        help="how songs are ranked (default: hybrid with a Gemini key, features offline)")
+    parser.add_argument("--vague", action="store_true", help="also run the 5 vague, descriptive requests")
+    parser.add_argument("--compare", action="store_true",
+                        help="run every case in every retrieval mode (template answers) and print a comparison table")
     parser.add_argument("--save", action="store_true", help="write results to evaluation/")
     parser.add_argument("--pause", type=float, default=0, metavar="SECONDS",
                         help="wait between cases (not counted in the timings), to stay under free-tier rate limits")
@@ -305,17 +378,32 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     songs = load_songs(songs_path())
     knowledge_base = [] if args.no_notes else load_knowledge_base("data/knowledge_base.json")
+    if args.compare:
+        table = compare(songs, knowledge_base, args.pause)
+        print(f"\n{table}")
+        if args.save:
+            Path("evaluation").mkdir(exist_ok=True)
+            Path("evaluation/retrieval_comparison.md").write_text(
+                "# Retrieval modes compared (RAG, template answers)\n\n" + table + "\n")
+            print("\nSaved evaluation/retrieval_comparison.md", file=sys.stderr)
+        return 0
+
     client = None if args.offline else make_client()
+    gemini_key = "" if args.offline else find_gemini_key()
+    retrieval = "features" if args.agent else resolve_retrieval(args.retrieval, args.offline, bool(gemini_key))
+    index = build_index(songs, knowledge_base, gemini_key) if retrieval != "features" else None
+    cases = CASES + (VAGUE_CASES if args.vague else [])
     model = model_name(client) if client else "offline"
     mode = "agent" if args.agent else "rag"
-    label = f"{mode.upper()} mode, {model}" + (", without the knowledge base" if args.no_notes else "")
-    print(f"Evaluating {label} on {len(CASES)} cases...\n", file=sys.stderr)
+    label = (f"{mode.upper()} mode, {model}, {retrieval} retrieval"
+             + (", without the knowledge base" if args.no_notes else ""))
+    print(f"Evaluating {label} on {len(cases)} cases...\n", file=sys.stderr)
 
     rows = []
-    for number, case in enumerate(CASES):
+    for number, case in enumerate(cases):
         if args.pause and number:
             time.sleep(args.pause)
-        row = run_case(case, songs, knowledge_base, client, args.agent)
+        row = run_case(case, songs, knowledge_base, client, args.agent, retrieval=retrieval, index=index)
         print(f"  {row['id']:<15} {'PASS' if row['passed'] else 'FAIL'}  {row['detail']}", file=sys.stderr)
         rows.append(row)
 
@@ -328,6 +416,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         out.mkdir(exist_ok=True)
         stem = f"results_{mode}_{re.sub(r'[^a-z0-9]+', '-', model.split(' (')[0].lower()).strip('-')}"
         stem += "_no-notes" if args.no_notes else ""
+        stem += f"_{retrieval}" if retrieval != "features" else ""
         (out / f"{stem}.json").write_text(json.dumps({"label": label, "summary": summary, "cases": rows}, indent=2))
         (out / f"{stem}.md").write_text(f"# {label}\n\n{summary}\n\n{table}\n")
         (out / f"{stem}_traces.md").write_text(to_traces(rows, label))

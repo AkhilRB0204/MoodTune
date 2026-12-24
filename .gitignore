@@ -22,3 +22,6 @@ logs/
 
 # Downloaded dataset used by src/build_catalog.py
 data/raw/
+
+# Embedding cache and ChromaDB store (rebuilt by src/embeddings.py)
+data/vectors/

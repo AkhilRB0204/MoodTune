@@ -81,6 +81,9 @@ def plain_reason(song: Dict, prefs: Optional[Dict], raw_reason: str = "") -> str
         sentence = ""
     if extras:
         sentence = f"{sentence}, with {_join(extras)}" if sentence else f"Has {_join(extras)}"
+    if not sentence and "meaning match" in raw_reason:  # ranked by embedding similarity to the request
+        sentence = (f"Fits what you described: a {energy_word(song['energy'])} {song_genre} song "
+                    f"with {article(song_mood)} {song_mood} mood")
     if not sentence:
         sentence = (f"Closest available match: a {energy_word(song['energy'])} {song_genre} song "
                     f"with {article(song_mood)} {song_mood} mood")

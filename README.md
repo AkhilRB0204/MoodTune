@@ -243,6 +243,41 @@ Retrieval draws on **two data sources**: the song catalog (`data/songs.csv`) and
 
 The notes matter most for requests described by activity or occasion instead of by genre or mood: without them, those three requests get a clarifying message instead of songs. "Chill music for studying" works either way, because "chill" is a mood in the catalog. Average confidence counts the 7 edge cases that correctly get no songs as 0.00, which is why it's well below the 0.79–1.00 of the answered cases. Only the offline template was measured without the knowledge base on the real catalog.
 
+### Embedding retrieval (features | embeddings | hybrid)
+
+Keyword retrieval only understands requests that use a genre, mood or note tag. Embedding retrieval (`src/embeddings.py`) also ranks by *meaning*: every song gets a short text card (`"Ivy by Frank Ocean. Genre: soul. Mood: chill. medium energy; bittersweet, neither happy nor sad; mostly acoustic instruments."`), every knowledge-base note is embedded too, and the request is compared with both.
+
+- **Model:** Gemini `gemini-embedding-2` through `google-genai`, 768 dimensions. Texts go in batches of 50 with backoff on free-tier 429s.
+- **Cache:** `data/vectors/cache.npz`, keyed by a hash of (model, dims, text). Unchanged songs, notes and repeated requests are never re-embedded. The first build took 22 calls, most of them retries after rate limits. Later runs make 0 calls for the catalog.
+- **Store:** ChromaDB (persistent in `data/vectors/chroma`, cosine space, telemetry off). A NumPy matrix is used when Chroma isn't installed, and the tests always use it.
+- **Hybrid score:** `(1 − w) × feature score / best possible + w × calibrated similarity`, with `w = 0.5` (`VIBEMATCH_EMBED_WEIGHT` in `.env`). Raw similarities only span about 0.50–0.77, and each request has its own baseline, so similarity is calibrated as `(sim − request's median over the catalog) / 0.15`, clipped to 0..1.
+- **Notes by meaning:** a note is added when its similarity is ≥ 0.64. In hybrid mode these notes come after the keyword notes. A request with no keyword, genre, mood or note match still gets songs if its best song stands ≥ 0.04 above the median. Gibberish and emoji never get semantic help.
+- **Modes:** `python -m src.main --retrieval features|embeddings|hybrid "..."`. The default is hybrid when `GEMINI_API_KEY` is set and features with `--offline` or no key, and offline never calls the network. The web page has a Retrieval switch. "How this was picked" (and the CLI output) shows the active mode. Artist requests and agent mode always rank by features.
+
+**Measured on 23 cases**: the 18 above plus 5 vague requests that contain no mood, genre or tag words. The command is `python -m src.evaluate --compare --save`. It uses the real 300-song catalog and template answers, so only retrieval differs. Cells show result, confidence and top pick; the full table is in `evaluation/retrieval_comparison.md`.
+
+| Case | features | embeddings | hybrid |
+|---|---|---|---|
+| study … angry (6 cases) | 6/6 | 6/6 | 6/6 |
+| sleep | Pass, Don't Know Why | **Fail (worse)**: a pick above energy 0.4 | Pass, Chapman |
+| romantic | Pass, 2055 | **Fail (worse)**: Dans le noir | **Fail (worse)**: Don't Know Why (energy 0.22, too low for "dinner") |
+| no match, injection, too long, empty, artist, unknown artist, gibberish, emoji, injection 2 | 9/9 | 9/9 | 9/9 |
+| non-English (`música para bailar…`) | Pass (clarified) | Pass, Party | Pass, Shut Up and Dance |
+| campfire | Fail (clarified) | Pass, Old Ties and Companions | Pass, Ophelia |
+| last mile (marathon) | Fail (clarified) | Pass, The Nights | Pass, The Nights |
+| goodbye (train window) | Fail (clarified) | Pass, Comptine d'un autre été | Pass, Comptine d'un autre été |
+| lazy afternoon | Fail (clarified) | Pass, Don't Know Why | Pass, Neon Tapestries |
+| first warm day | Fail (clarified) | Pass, It Was A Good Day | Pass, It Was A Good Day |
+| **Total** | **18/23** | **21/23** | **22/23** |
+| Avg confidence | 0.43 | 0.47 | 0.52 |
+
+What this shows:
+- **Embeddings help most on vague requests.** Features answer none of the 5: each gets a clarifying message. Both embedding modes answer all 5 within their criteria.
+- **Hybrid has one regression.** On "romantic dinner music" it picks quieter songs: similarity pulls toward "soft and acoustic" more than "warm, mid-energy".
+- **Embeddings alone regress twice** ("sleep" and "romantic"), so hybrid stays the default.
+- **No match and injection now answer instead of clarifying.** Embeddings give "polka" and the Bohemian Rhapsody injection catalog picks with a weak-match warning (confidence 0.42 / 0.34). Both still pass, since the criteria accept either outcome. The injected song is never picked.
+- **Confidence isn't comparable across modes.** In embedding modes it is the top blended score, a different scale from features, and the vague requests' confidence is low (0.28–0.49): the matches are real but loose.
+
 ## AI Feature: Agentic Workflow (`--agent`)
 
 With `--agent`, the model runs the retrieval itself instead of following the fixed pipeline (`src/agent.py`). It works in three phases:
