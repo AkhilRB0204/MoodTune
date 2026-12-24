@@ -572,6 +572,7 @@ def ask(
     k: int = 5,
     retrieval: str = "features",
     index=None,
+    targets: Optional[Dict] = None,
 ) -> RagResult:
     """Run understand -> retrieve -> generate -> check for one free-text request.
 
@@ -582,8 +583,19 @@ def ask(
     """
     query = clean_query(query)
     vocabulary = music_vocabulary(songs, knowledge_base)
-    asked_artist = intent.parse_artist_request(query, vocabulary)
-    if asked_artist:
+    asked_artist = None if targets else intent.parse_artist_request(query, vocabulary)
+    if targets:
+        # Targets chosen another way (the vibe check): skip parsing, rank and answer exactly like a chat request.
+        used, _, sims, semantic_log = semantic_signals(query, index, retrieval)
+        notes = retrieve_notes(query, knowledge_base)
+        prefs = dict(targets)
+        candidates = rank_songs(prefs, songs, k, used, sims)
+        result = RagResult(query=query, prefs=prefs, notes=notes, candidates=candidates, retrieval=used)
+        result.note(f"Targets given directly; retrieval mode: {used}")
+        if semantic_log:
+            result.note(semantic_log, logging.WARNING if used == "features" else logging.INFO)
+        result.note(f"Retrieved {len(notes)} note(s): {', '.join(n['id'] for n in notes) or 'none'}")
+    elif asked_artist:
         artist = intent.match_artist(asked_artist, songs)
         if artist is None:
             return clarify(query, intent.unknown_artist_message(asked_artist),

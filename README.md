@@ -324,6 +324,15 @@ Step 4: final answer passed check_answer()
 - Every step (notes retrieved, prefs built, candidates, each attempt and check result) is written to `logs/vibematch.log`. Add `-v` to also print it on screen.
 
 ---
+## Vibe Check (web page)
+
+The **Vibe check** tab is a second way in, next to the **Ask** box. It asks five picture questions, one at a time, with a progress bar: a sky, a place, a pace, a color palette, and a "which word doesn't belong?" mini puzzle. The puzzle isn't scored; the word you pick just leans the vibe. Answer order is shuffled on every play.
+
+- **Targets:** energy, valence (positivity) and acousticness all start at 0.5. Each answer nudges them, and the results are clipped to 0..1. Every nudge is in one dict, `QUESTIONS` in `src/vibe_check.py`, so tuning means editing numbers there. It is deterministic and needs no AI model, so it works offline.
+- **Mood:** the targets are matched to the closest catalog mood, using the average energy, valence and acousticness of that mood's songs. The runner-up is added when it's nearly as close: "Your vibe: chill and a bit sad". Moods the catalog doesn't label, such as nostalgic, can't appear.
+- **Same pipeline:** the targets go through `rag.ask(..., targets=...)`, the same ranking, retrieval mode, AI model, answer checks and template fallback as a chat request, and the songs show as the same cards. "How your answers shaped this" lists one line per answer.
+- **Not quite:** more upbeat, calmer, sadder or more intense adjusts the targets and re-ranks without restarting the quiz. **Play again** starts over with a new answer order.
+
 ## Song Catalog: Real Songs
 
 MoodTune originally used 20 made-up songs. `data/songs.csv` is now **300 real songs in 28 genres** (10 from each of 30 dataset genres), built by `src/build_catalog.py` from the [Spotify Tracks Dataset](https://huggingface.co/datasets/maharshipandya/spotify-tracks-dataset) by Maharshi Pandya (Hugging Face, BSD license). That dataset has about 114,000 tracks whose audio features (energy, valence, danceability, acousticness, tempo) were collected from Spotify's Web API before Spotify stopped giving those features to new apps in November 2024.
@@ -825,6 +834,7 @@ All of these were measured on the real 300-song catalog:
 - **Labels outvote the numbers.** A "sad, energy 0.9" pop listener gets a quiet sad song (energy 0.32) first, because genre + mood are worth more than all the numeric targets.
 - **Low-energy listeners have fewer options.** 146 of the 300 songs earn energy points for a target of 0.1, compared with 231 for 0.9.
 - **English only.** Requests in other languages get a clarifying message, not songs.
+- **The vibe check's mapping is hand-designed, not psychologically validated.** Which answer nudges energy, positivity or acoustic sound, and by how much, is a guess written for fun in one dict (`src/vibe_check.py`). The vibe check picks listening targets. It doesn't detect mood or read emotions.
 - **No lyrics, context, or listening history.** It only sees five numbers and two labels per song.
 
 More detail is in [`model_card.md`](model_card.md).
