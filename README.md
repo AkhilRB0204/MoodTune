@@ -2,17 +2,21 @@
 
 > A music recommender that turns plain-English requests into song picks grounded in its own data, using RAG and an agent that plans, searches and checks its answers.
 
+**Live demo:** [Open MoodTune](https://YOUR-APP-NAME.streamlit.app) *(placeholder: replace with the deployed app's URL)*
+
+## Summary
+
+MoodTune adds **Retrieval-Augmented Generation**: you describe what you want in plain English, and an AI model writes recommendations grounded in songs and notes retrieved from the project's own data (see [AI Feature](#ai-feature-retrieval-augmented-generation-moodtune-20)). By default the model is Google Gemini (`gemini-3.5-flash`, free tier). A free local model through Ollama works with no key, and Claude is still supported as an optional, paid choice. Without any of them, the app answers with offline templates built from the same retrieved data. It also adds an **agentic workflow**: with `--agent`, the model turns a vague request into good search settings itself, calls retrieval tools, and checks its picks before answering, instead of relying on fixed keyword rules (see [Agentic Workflow](#ai-feature-agentic-workflow---agent)).
+
+**Hybrid retrieval** blends the original feature score with Gemini embedding similarity (`gemini-embedding-2`) between the request and each song and note, so vague requests with no genre or mood words, like "staring out a train window after saying goodbye", still get fitting songs (see [Embedding retrieval](#embedding-retrieval-features--embeddings--hybrid)). A **vibe check** tab offers a second way in: five quick picture questions set energy, positivity and acoustic targets that run through the same pipeline as the chat box (see [Vibe Check](#vibe-check-web-page)).
+
+This matters because a plain recommender needs exact labels like `genre=lofi`, while people actually ask for things like "something for a rainy day." MoodTune 2.0 accepts natural requests but never invents songs: every pick is checked against what was retrieved, and if the AI fails, the app still answers from the data.
+
 ## Original Project
 
 **Original project:** MoodTune (Formerly VibeMatch), the Module 3 Music Recommender Simulation. Its code is the earlier history of this repo: [AkhilRB0204/applied-ai-system-project](https://github.com/AkhilRB0204/applied-ai-system-project).
 
 VibeMatch is a small, CLI-first, content-based music recommender. It loads a 20-song catalog from `data/songs.csv`, scores every song against a user's taste profile (genre, mood, energy, and optionally valence and acousticness), and prints the top 5 with a short reason for every point a song earned. I stress-tested it with 8 profiles, including four adversarial ones, ran a weight-shift experiment, and documented the biases I found in [`model_card.md`](model_card.md).
-
-## Summary
-
-MoodTune adds **Retrieval-Augmented Generation**: you describe what you want in plain English, and an AI model (Claude, or a free local model through Ollama) writes recommendations grounded in songs and notes retrieved from the project's own data (see [AI Feature](#ai-feature-retrieval-augmented-generation-moodtune-20)). It also adds an **agentic workflow**: with `--agent`, the model turns a vague request into good search settings itself, calls retrieval tools, and checks its picks before answering, instead of relying on fixed keyword rules (see [Agentic Workflow](#ai-feature-agentic-workflow---agent)).
-
-This matters because a plain recommender needs exact labels like `genre=lofi`, while people actually ask for things like "something for a rainy day." MoodTune 2.0 accepts natural requests but never invents songs: every pick is checked against what was retrieved, and if the AI fails, the app still answers from the data.
 
 ## Architecture Overview
 
@@ -20,14 +24,15 @@ This matters because a plain recommender needs exact labels like `genre=lofi`, w
 flowchart LR
     subgraph Input
         Req(["User request<br/>e.g. chill music for studying"])
+        Vibe(["Vibe check answers<br/>src/vibe_check.py"])
         KB[("Knowledge base<br/>data/knowledge_base.json")]
         CSV[("Song catalog<br/>data/songs.csv")]
     end
 
     subgraph Process["Process: src/rag.py"]
         Guard["Input guardrail<br/>clean_query()"]
-        Retriever["Retriever<br/>retrieve_notes() + recommend_songs()<br/>top 5 candidate songs"]
-        Generator["Generator: AI model<br/>(Claude or local Ollama)<br/>writes 3 picks from<br/>retrieved data only"]
+        Retriever["Retriever<br/>retrieve_notes() + rank_songs()<br/>features, embeddings or hybrid<br/>(Gemini embeddings, ChromaDB)<br/>top 5 candidate songs"]
+        Generator["Generator: AI model<br/>(Gemini; Ollama local;<br/>Claude optional)<br/>writes 3 picks from<br/>retrieved data only"]
         Evaluator{"Evaluator<br/>check_answer():<br/>all picks retrieved?"}
         Fallback["Fallback<br/>template answer"]
     end
@@ -44,11 +49,12 @@ flowchart LR
     end
 
     subgraph Checks["Checking AI results"]
-        Tests["Tester: pytest<br/>162 offline tests, fake models<br/>+ src/evaluate.py: 18 scored requests"]
+        Tests["Tester: pytest<br/>212 offline tests, fake models<br/>+ src/evaluate.py: 18 scored requests"]
         Human["Human review<br/>user compares answer to sources;<br/>developer reads the log and<br/>--profiles adversarial demo"]
     end
 
     Req --> Guard --> Retriever
+    Vibe -->|"targets + closest mood"| Retriever
     Guard -->|"--agent"| Plan --> Tools --> SelfCheck
     Tools <-.->|"same retrieval code"| Retriever
     SelfCheck -->|"final answer"| Evaluator
@@ -69,12 +75,12 @@ flowchart LR
 
 Mermaid source: [`diagrams/architecture.mmd`](diagrams/architecture.mmd) · Component table: [`diagrams/architecture.md`](diagrams/architecture.md)
 
-- **Input:** A plain-English music request typed into the Streamlit app or the command line, e.g. "chill music for studying."
-- **Process:** First, a guardrail rejects empty requests and cuts anything over 300 characters. The retriever pulls the most relevant notes from `data/knowledge_base.json` and uses them, plus the request, to rank the songs in `data/songs.csv`. The AI model writes 3 picks using only the retrieved notes and songs. An evaluator (`check_answer`) rejects any pick that wasn't retrieved, any other catalog song named in the answer, a wrong format, or an answer over 160 words. If the answer fails, the model gets one chance to fix it. In **agent mode** (a separate mode, chosen with `--agent` or the Agent option in the app), the model instead plans each step and calls tools to search the notes, find songs and check its picks with `check_picks` before answering, with a limit of 8 steps. If the model fails, the API returns an error, or no model is available, the system falls back to a template answer built from the same retrieved data.
+- **Input:** A plain-English music request typed into the Streamlit app or the command line, e.g. "chill music for studying." The app's **Vibe check** tab is a second input: five picture questions set energy, valence and acousticness targets and the closest catalog mood, which go into the same retriever.
+- **Process:** First, a guardrail rejects empty requests and cuts anything over 300 characters. The retriever pulls the most relevant notes from `data/knowledge_base.json` and uses them, plus the request, to rank the songs in `data/songs.csv`. Ranking runs in one of three modes: **features** (the original scorer, with no network), **embeddings** (Gemini `gemini-embedding-2` similarity, stored in ChromaDB with a NumPy fallback and cached in `data/vectors/`), or **hybrid** (both blended). Hybrid is the default when a Gemini key is set; offline uses features. The AI model writes 3 picks. It is Gemini by default, a local Ollama model without a key, or Claude when chosen with a paid key. The picks use only the retrieved notes and songs. An evaluator (`check_answer`) rejects any pick that wasn't retrieved, any other catalog song named in the answer, a wrong format, or an answer over 160 words. If the answer fails, the model gets one chance to fix it. In **agent mode** (a separate mode, chosen with `--agent` or the Agent option in the app), the model instead plans each step and calls tools to search the notes, find songs and check its picks with `check_picks` before answering, with a limit of 8 steps. If the model fails, the API returns an error, or no model is available, the system falls back to a template answer built from the same retrieved data.
 - **Output:** Up to 3 recommendations in the format `"Song Title" by Artist: reason`, sometimes followed by a one-sentence note when the catalog is a weak fit. The web page shows the picks as song cards with a plain-English reason and an Open in Spotify button, and says which path produced the answer (AI model, agent, fallback or offline). A collapsed "How this was picked" section holds the retrieved notes, the target features it used, the retrieved songs with scores, and a step-by-step pipeline log, which is also saved to `logs/vibematch.log`.
 - **Where humans / testing check the AI:**
   - **Automated:** `check_answer` checks every answer, and `check_picks` checks the agent's picks before the final answer.
-  - **Tests:** 162 pytest tests cover retrieval, the guardrails, self-correction, the fallback, the agent's step limit, rejection of bad tool input, the Gemini adapter, Spotify, the web page, API key setup and the evaluation script. They run offline with fake models.
+  - **Tests:** 212 pytest tests cover retrieval, the guardrails, self-correction, the fallback, the agent's step limit, rejection of bad tool input, the Gemini adapter, Spotify, the web page, API key setup and the evaluation script. They run offline with fake models.
   - **Evaluation:** `python -m src.evaluate` runs 18 fixed requests through the real pipeline and scores each answer against the catalog (see [Testing Summary](#testing-summary)).
   - **Human:** A person can compare each answer against the retrieved notes and songs shown on the page, and review the pipeline log or `logs/vibematch.log` to see every step, rejection and fallback.
 
@@ -585,7 +591,7 @@ Run every command from the project folder (the app reads `data/` with relative p
    python -m src.weight_shift        # weight-shift experiment (genre 2.0 -> 1.0, energy 1.5 -> 3.0)
    ```
 
-   The 162 tests run offline. `tests/test_intent.py` covers artist requests, gibberish, other languages, prompt injection and weak matches. `tests/test_gemini.py` replaces the google-genai SDK with a fake to cover the Gemini adapter, the Auto order, explicit-provider errors and the fallback after a rate limit, so no test makes a network call. Elsewhere, the AI model is replaced by a scripted fake client and every Spotify HTTP call is mocked, so no API key, Ollama, Spotify account or network is needed. They use the 20 made-up songs in `tests/fixtures/demo_songs.csv`, plus a few checks that `data/songs.csv` is well-formed and passes the offline evaluation. `tests/test_build_catalog.py` covers the mood rule, the song filters, duplicates and the command line. `tests/test_spotify.py` covers a search match, an artist mismatch, the 403 and network fallbacks, caching, app and user token expiry, the PKCE login URL and callback, playlist creation, the 403 not-allowlisted message, and that tokens never appear in the logs. `tests/test_rag.py` covers retrieval, the output check, the retry, the fallbacks and the input guardrails. `tests/test_agent.py` covers the agent's plan/act/check loop, the correction round, the step limit, invalid tool inputs and the fallbacks. `tests/test_config.py` covers `.env` loading, provider selection and API key errors. `tests/test_app.py` loads the Streamlit page with Streamlit's `AppTest` and submits requests in offline mode: it checks the MoodTune title, one song card with an Open in Spotify button per pick, that no point values appear outside the collapsed "How this was picked" section, and that the section holds the notes, targets, raw scores and log. `tests/test_explain.py` covers the plain-English reasons and how the model's per-song lines are matched to cards. `tests/test_recommender.py` covers the original scorer. `tests/test_evaluate.py` checks that the evaluation runs and that the offline template answers pass every case.
+   The 212 tests run offline. `tests/test_intent.py` covers artist requests, gibberish, other languages, prompt injection and weak matches. `tests/test_gemini.py` replaces the google-genai SDK with a fake to cover the Gemini adapter, the Auto order, explicit-provider errors and the fallback after a rate limit, so no test makes a network call. Elsewhere, the AI model is replaced by a scripted fake client and every Spotify HTTP call is mocked, so no API key, Ollama, Spotify account or network is needed. They use the 20 made-up songs in `tests/fixtures/demo_songs.csv`, plus a few checks that `data/songs.csv` is well-formed and passes the offline evaluation. `tests/test_build_catalog.py` covers the mood rule, the song filters, duplicates and the command line. `tests/test_spotify.py` covers a search match, an artist mismatch, the 403 and network fallbacks, caching, app and user token expiry, the PKCE login URL and callback, playlist creation, the 403 not-allowlisted message, and that tokens never appear in the logs. `tests/test_rag.py` covers retrieval, the output check, the retry, the fallbacks and the input guardrails. `tests/test_agent.py` covers the agent's plan/act/check loop, the correction round, the step limit, invalid tool inputs and the fallbacks. `tests/test_config.py` covers `.env` loading, provider selection and API key errors. `tests/test_app.py` loads the Streamlit page with Streamlit's `AppTest` and submits requests in offline mode: it checks the MoodTune title, one song card with an Open in Spotify button per pick, that no point values appear outside the collapsed "How this was picked" section, and that the section holds the notes, targets, raw scores and log. `tests/test_explain.py` covers the plain-English reasons and how the model's per-song lines are matched to cards. `tests/test_recommender.py` covers the original scorer. `tests/test_evaluate.py` checks that the evaluation runs and that the offline template answers pass every case. `tests/test_embeddings.py` mocks the embedding API to cover the vector cache, the NumPy fallback, the hybrid score math and that offline mode never touches the network. `tests/test_vibe_check.py` covers the vibe check without Streamlit: targets stay inside 0..1 for all 1,024 answer combinations, high-energy answers give more energetic songs than calm ones, each "Not quite" moves the targets the right way, and the songs come from the chat's pipeline.
 
 ---
 
@@ -747,7 +753,7 @@ See `model_card.md` (Evaluation) for what each profile shows.
 
 ## Testing Summary
 
-**In short:** all 162 automated tests pass (`pytest`, offline). On the real 300-song catalog, the reliability evaluation passed **18/18** cases offline and **18/18** with Gemini in RAG mode, and every answer was grounded in retrieved songs (17/17; the 18th case is a blank request, rejected before anything runs). Gemini's own first answer passed for 8 of the 10 requests it was asked; the other 2 hit the free tier's rate limit and fell back to the template. **Agent mode with Gemini could not be re-evaluated:** the free tier's 20 requests per day ran out after 6 of the 18 cases, so no Agent results are reported.
+**In short:** all 212 automated tests pass (`pytest`, offline). On the real 300-song catalog, the reliability evaluation passed **18/18** cases offline and **18/18** with Gemini in RAG mode, and every answer was grounded in retrieved songs (17/17; the 18th case is a blank request, rejected before anything runs). Gemini's own first answer passed for 8 of the 10 requests it was asked; the other 2 hit the free tier's rate limit and fell back to the template. **Agent mode with Gemini could not be re-evaluated:** the free tier's 20 requests per day ran out after 6 of the 18 cases, so no Agent results are reported.
 
 ### Results
 
@@ -757,7 +763,7 @@ See `model_card.md` (Evaluation) for what each profile shows.
 | RAG, offline, without the knowledge base | 18 | 15/18 (83.3%) | Gym, sleep and romantic requests get a clarifying message instead of songs; average confidence 0.39 |
 | RAG, Gemini `gemini-3.5-flash` (free tier) | 18 | 18/18 (100%) | 17/17 grounded; 8/10 AI answers passed on the first try; 2 fell back to the template after HTTP 429 rate limits (gym, artist); average 29.2s per request |
 | Agent, Gemini | 18 | not measured | Stopped after 6 cases when the free tier's daily quota (20 requests per model) ran out; partial results were not saved |
-| Automated tests (`pytest`) | 162 | 162/162 (100%) | Offline: AI models, Gemini's SDK and Spotify's HTTP are faked |
+| Automated tests (`pytest`) | 212 | 212/212 (100%) | Offline: AI models, Gemini's SDK and Spotify's HTTP are faked |
 
 Every number above is from the evaluation printout ([`evaluation/`](evaluation/) has each run's table, answers and traces). No Claude key was available, and Ollama wasn't running, so neither was evaluated on the real catalog.
 
@@ -797,7 +803,7 @@ Full per-run tables: [RAG, Gemini](evaluation/results_rag_gemini.md) · [RAG, of
 
 **What worked:**
 
-- All 162 pytest tests pass offline. They cover retrieval, the guardrails, self-correction, the fallback, the agent's step limit, rejection of bad tool input, the Gemini adapter, Spotify, the song cards and API key setup.
+- All 212 pytest tests pass offline. They cover retrieval, the guardrails, self-correction, the fallback, the agent's step limit, rejection of bad tool input, the Gemini adapter, Spotify, the song cards and API key setup.
 - Every answer in both runs was grounded: no pick was ever a song outside the retrieved candidates.
 - The fallback did its job: the two requests that hit Gemini's rate limit still got grounded answers that passed their criteria.
 - None of the 7 requests the parser can't read reached the AI model. Each got a clear message instead of guessed songs, and neither injection changed the output.
