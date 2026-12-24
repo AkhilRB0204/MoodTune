@@ -23,7 +23,7 @@ from src.embeddings import RETRIEVAL_LABELS, RETRIEVAL_MODES, EmbeddingError, bu
 from src.rag import (ask, choose_client, find_api_key, find_gemini_key, load_knowledge_base,  # noqa: E402
                      resolve_retrieval, songs_path)
 from src.recommender import load_songs, recommend_songs  # noqa: E402
-from src import spotify  # noqa: E402
+from src import spotify, vibe_check  # noqa: E402
 
 SOURCE_LABELS = {
     "claude": "Written by {model} from retrieved data (RAG)",
@@ -102,6 +102,56 @@ def song_card(song, reason, link):
         body.markdown(md(reason))
         body.link_button("Open in Spotify", link.url,
                          help=None if link.matched else "Searches Spotify for this song")
+
+
+def show_songs(result, config):
+    """The answer's notes and picks as song cards (the chat and the vibe check both use this).
+    Returns the Spotify links for the candidates."""
+    from_model = result.source in ("claude", "agent")
+    links = spotify.link_songs([song for song, _, _ in result.candidates], config)
+    link_for = {id(song): link for (song, _, _), link in zip(result.candidates, links)}
+    model_reasons, other_lines = split_answer(result.answer)
+    for line in other_lines:  # weak-match notes and tips around the picks
+        if line.startswith("These are weak matches"):
+            st.warning(line.replace(" The closest songs are:", ""))
+        elif line.startswith("Tip: "):
+            st.caption(f"💡 {line}")
+        elif from_model:
+            st.markdown(md(line))
+    if from_model and not set(model_reasons) & {s["title"].lower() for s, _, _ in result.candidates}:
+        st.markdown(md(result.answer))  # the model's answer didn't follow the list format
+
+    st.subheader("Your songs")
+    for song, raw_reason, model_reason in picked_songs(result.answer, result.candidates, from_model):
+        song_card(song, model_reason or plain_reason(song, result.prefs, raw_reason), link_for[id(song)])
+    return links
+
+
+# ---------------------------------------------------------------- vibe check state
+def new_vibe_check() -> None:
+    """Start (or restart) the vibe check: answers shuffled afresh, nothing answered, no result."""
+    st.session_state["vibe_order"] = vibe_check.shuffled_options()
+    st.session_state["vibe_answers"] = {}
+    st.session_state["vibe_adjustments"] = []
+    st.session_state["vibe_result"] = None
+
+
+def answer_vibe(question: str, choice: str) -> None:
+    st.session_state["vibe_answers"] = {**st.session_state["vibe_answers"], question: choice}
+
+
+def not_quite() -> None:
+    """'Not quite' menu: nudge the targets and re-rank, keeping the answers."""
+    choice = st.session_state.get("vibe_not_quite")
+    if choice:
+        st.session_state["vibe_adjustments"] = [*st.session_state["vibe_adjustments"], choice]
+        st.session_state["vibe_result"] = None
+
+
+def swatch(colors) -> str:
+    """A row of color squares for the palette question (no native element shows swatches)."""
+    squares = "".join(f'<div style="flex:1;height:2.2rem;border-radius:6px;background:{c}"></div>' for c in colors)
+    return f'<div style="display:flex;gap:4px">{squares}</div>'
 
 
 def handle_spotify_callback(config):
@@ -233,7 +283,7 @@ handle_spotify_callback(spotify_config)
 if not st.session_state.get("result"):
     show_spotify_notice()  # e.g. in the tab Spotify's login opened, where there is no answer on screen
 
-tab_ask, tab_profiles, tab_catalog = st.tabs(["Ask", "Profile demo", "Catalog"])
+tab_ask, tab_vibe, tab_profiles, tab_catalog = st.tabs(["Ask", "Vibe check", "Profile demo", "Catalog"])
 
 # ---------------------------------------------------------------- ask
 with tab_ask:
@@ -282,24 +332,7 @@ with tab_ask:
                     column.button(example, on_click=use_example, args=(example,), key=f"example: {example}",
                                   width="stretch")
         else:
-            from_model = result.source in ("claude", "agent")
-            links = spotify.link_songs([song for song, _, _ in result.candidates], spotify_config)
-            link_for = {id(song): link for (song, _, _), link in zip(result.candidates, links)}
-            model_reasons, other_lines = split_answer(result.answer)
-            for line in other_lines:  # weak-match notes and tips around the picks
-                if line.startswith("These are weak matches"):
-                    st.warning(line.replace(" The closest songs are:", ""))
-                elif line.startswith("Tip: "):
-                    st.caption(f"💡 {line}")
-                elif from_model:
-                    st.markdown(md(line))
-            if from_model and not set(model_reasons) & {s["title"].lower() for s, _, _ in result.candidates}:
-                st.markdown(md(result.answer))  # the model's answer didn't follow the list format
-
-            st.subheader("Your songs")
-            for song, raw_reason, model_reason in picked_songs(result.answer, result.candidates, from_model):
-                song_card(song, model_reason or plain_reason(song, result.prefs, raw_reason), link_for[id(song)])
-
+            links = show_songs(result, spotify_config)
             spotify_save_section(result, links, spotify_config)
 
         with st.expander("How this was picked", expanded=False):
@@ -321,6 +354,73 @@ with tab_ask:
             st.markdown("**Pipeline log** (also saved to `logs/vibematch.log`)")
             for line in result.log:
                 st.markdown(f"- {md(line)}")
+
+# ---------------------------------------------------------------- vibe check
+with tab_vibe:
+    if "vibe_order" not in st.session_state:
+        new_vibe_check()
+    vibe_answers = st.session_state["vibe_answers"]
+    total = len(vibe_check.QUESTION_ORDER)
+    st.caption("A quick vibe check: five picture questions set how energetic, positive and acoustic your songs "
+               "are. It's a game for picking music, not mood detection, and it doesn't read emotions.")
+
+    if len(vibe_answers) < total:
+        question = vibe_check.QUESTION_ORDER[len(vibe_answers)]
+        st.progress(len(vibe_answers) / total, text=f"Question {len(vibe_answers) + 1} of {total}")
+        st.subheader(vibe_check.QUESTIONS[question]["prompt"])
+        if question == "puzzle":
+            st.caption("There's no wrong answer here; whichever word you pick just leans the vibe.")
+        for column, option_id in zip(st.columns(4), st.session_state["vibe_order"][question]):
+            opt = vibe_check.option(question, option_id)
+            with column.container(border=True):
+                if "swatch" in opt:
+                    st.html(swatch(opt["swatch"]))
+                else:
+                    st.markdown(f"## {opt['emoji']}")
+                st.button(opt["label"], key=f"vibe_{question}_{option_id}", on_click=answer_vibe,
+                          args=(question, option_id), width="stretch")
+        if vibe_answers:
+            st.button("Start over", key="vibe_start_over", on_click=new_vibe_check, type="tertiary",
+                      icon=":material/restart_alt:")
+    else:
+        vibe_adjustments = st.session_state["vibe_adjustments"]
+        if st.session_state["vibe_result"] is None:  # only after the last answer or a "Not quite" choice
+            with st.spinner("Picking songs for your vibe..."):
+                try:
+                    st.session_state["vibe_result"] = vibe_check.recommend(
+                        vibe_answers, vibe_adjustments, songs, knowledge_base, client,
+                        retrieval=retrieval if index is not None else "features", index=index)
+                except Exception as error:  # never show a raw traceback to the user
+                    st.error(f"Something went wrong: {error}. Details are in logs/vibematch.log.")
+        if st.session_state["vibe_result"] is not None:
+            vibe_label, vibe_prefs, vibe_result = st.session_state["vibe_result"]
+            st.progress(1.0, text="Vibe check done")
+            st.subheader(f"Your vibe: {vibe_label}")
+            if vibe_adjustments:
+                st.caption("Adjusted: " + ", then ".join(a.lower() for a in vibe_adjustments))
+            show_songs(vibe_result, spotify_config)
+
+            st.markdown("**How your answers shaped this**")
+            for line in vibe_check.explain(vibe_answers):
+                st.markdown(f"- {md(line)}")
+
+            with st.container(horizontal=True):
+                st.menu_button("Not quite", options=list(vibe_check.ADJUSTMENTS), key="vibe_not_quite",
+                               on_click=not_quite, icon=":material/tune:")
+                st.button("Play again", key="vibe_play_again", on_click=new_vibe_check, icon=":material/replay:")
+
+            with st.expander("How this was picked", expanded=False):
+                vibe_source = SOURCE_LABELS.get(vibe_result.source, vibe_result.source).format(
+                    model=vibe_result.model or "AI model")
+                st.caption(f"Vibe check, through the same pipeline as Ask. {vibe_source}.")
+                st.markdown(f"**Retrieval mode:** {RETRIEVAL_LABELS.get(vibe_result.retrieval, vibe_result.retrieval)}")
+                st.markdown("**Targets used** (closest catalog mood + energy, valence, acousticness)")
+                st.json(vibe_prefs)
+                st.markdown("**Raw scores** (every retrieved song, highest first)")
+                st.dataframe(songs_table(vibe_result.candidates), hide_index=True, width="stretch")
+                st.markdown("**Pipeline log**")
+                for line in vibe_result.log:
+                    st.markdown(f"- {md(line)}")
 
 # ---------------------------------------------------------------- profiles
 with tab_profiles:
