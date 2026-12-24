@@ -245,13 +245,13 @@ The notes matter most for requests described by activity or occasion instead of 
 
 ### Embedding retrieval (features | embeddings | hybrid)
 
-Keyword retrieval only understands requests that use a genre, mood or note tag. Embedding retrieval (`src/embeddings.py`) also ranks by *meaning*: every song gets a short text card (`"Ivy by Frank Ocean. Genre: soul. Mood: chill. medium energy; bittersweet, neither happy nor sad; mostly acoustic instruments."`), every knowledge-base note is embedded too, and the request is compared with both.
+Keyword retrieval only understands requests that use a genre, mood or note tag. Embedding retrieval (`src/embeddings.py`) also ranks by *meaning*: every song gets a short text card (`"Ivy by Frank Ocean. Genre: soul. Mood: chill. moderate energy, steady, neither calm nor intense; bittersweet, neither happy nor sad; mostly acoustic instruments; upbeat tempo."`), every knowledge-base note is embedded too, and the request is compared with both. The cards use five bands each for energy and valence, plus tempo.
 
 - **Model:** Gemini `gemini-embedding-2` through `google-genai`, 768 dimensions. Texts go in batches of 50 with backoff on free-tier 429s.
 - **Cache:** `data/vectors/cache.npz`, keyed by a hash of (model, dims, text). Unchanged songs, notes and repeated requests are never re-embedded. The first build took 22 calls, most of them retries after rate limits. Later runs make 0 calls for the catalog.
 - **Store:** ChromaDB (persistent in `data/vectors/chroma`, cosine space, telemetry off). A NumPy matrix is used when Chroma isn't installed, and the tests always use it.
-- **Hybrid score:** `(1 − w) × feature score / best possible + w × calibrated similarity`, with `w = 0.5` (`VIBEMATCH_EMBED_WEIGHT` in `.env`). Raw similarities only span about 0.50–0.77, and each request has its own baseline, so similarity is calibrated as `(sim − request's median over the catalog) / 0.15`, clipped to 0..1.
-- **Notes by meaning:** a note is added when its similarity is ≥ 0.64. In hybrid mode these notes come after the keyword notes. A request with no keyword, genre, mood or note match still gets songs if its best song stands ≥ 0.04 above the median. Gibberish and emoji never get semantic help.
+- **Hybrid score:** `(1 − w) × feature score / best possible + w × calibrated similarity`, with `w = 0.4` (`VIBEMATCH_EMBED_WEIGHT` in `.env`). Raw similarities only span about 0.50–0.77, and each request has its own baseline, so similarity is calibrated as `(sim − request's median over the catalog) / 0.15`, clipped to 0..1.
+- **Notes by meaning:** a note is added when its similarity is ≥ 0.64 and within 0.06 of the best note. In hybrid mode these notes come after the keyword notes. They set the targets only when no keyword note matched *and* exactly one note is a clear match. Otherwise they are context only, and a request with no targets is ranked by similarity alone. A request with no keyword, genre, mood or note match still gets songs if its best song stands ≥ 0.04 above the median. Gibberish and emoji never get semantic help.
 - **Modes:** `python -m src.main --retrieval features|embeddings|hybrid "..."`. The default is hybrid when `GEMINI_API_KEY` is set and features with `--offline` or no key, and offline never calls the network. The web page has a Retrieval switch. "How this was picked" (and the CLI output) shows the active mode. Artist requests and agent mode always rank by features.
 
 **Measured on 23 cases**: the 18 above plus 5 vague requests that contain no mood, genre or tag words. The command is `python -m src.evaluate --compare --save`. It uses the real 300-song catalog and template answers, so only retrieval differs. Cells show result, confidence and top pick; the full table is in `evaluation/retrieval_comparison.md`.
@@ -259,22 +259,24 @@ Keyword retrieval only understands requests that use a genre, mood or note tag. 
 | Case | features | embeddings | hybrid |
 |---|---|---|---|
 | study … angry (6 cases) | 6/6 | 6/6 | 6/6 |
-| sleep | Pass, Don't Know Why | **Fail (worse)**: a pick above energy 0.4 | Pass, Chapman |
-| romantic | Pass, 2055 | **Fail (worse)**: Dans le noir | **Fail (worse)**: Don't Know Why (energy 0.22, too low for "dinner") |
+| sleep | Pass, Don't Know Why | Pass, Nowesind | Pass, Nowesind |
+| romantic | Pass, 2055 | **Fail (worse)**: Don't Know Why (energy 0.22) | Pass, Just the Two of Us |
 | no match, injection, too long, empty, artist, unknown artist, gibberish, emoji, injection 2 | 9/9 | 9/9 | 9/9 |
 | non-English (`música para bailar…`) | Pass (clarified) | Pass, Party | Pass, Shut Up and Dance |
-| campfire | Fail (clarified) | Pass, Old Ties and Companions | Pass, Ophelia |
-| last mile (marathon) | Fail (clarified) | Pass, The Nights | Pass, The Nights |
-| goodbye (train window) | Fail (clarified) | Pass, Comptine d'un autre été | Pass, Comptine d'un autre été |
-| lazy afternoon | Fail (clarified) | Pass, Don't Know Why | Pass, Neon Tapestries |
+| campfire | Fail (clarified) | Pass, Old Ties and Companions | Pass, Old Ties and Companions |
+| last mile (marathon) | Fail (clarified) | Pass, I'm Still Standing | Pass, I'm Still Standing |
+| goodbye (train window) | Fail (clarified) | Pass, Daylight | Pass, Daylight |
+| lazy afternoon | Fail (clarified) | Fail: 2055 has energy 0.51 (limit 0.5) | Pass, Shoreditch |
 | first warm day | Fail (clarified) | Pass, It Was A Good Day | Pass, It Was A Good Day |
-| **Total** | **18/23** | **21/23** | **22/23** |
-| Avg confidence | 0.43 | 0.47 | 0.52 |
+| **Total** | **18/23** | **21/23** | **23/23** |
+| Avg confidence | 0.43 | 0.49 | 0.58 |
 
 What this shows:
 - **Embeddings help most on vague requests.** Features answer none of the 5: each gets a clarifying message. Both embedding modes answer all 5 within their criteria.
-- **Hybrid has one regression.** On "romantic dinner music" it picks quieter songs: similarity pulls toward "soft and acoustic" more than "warm, mid-energy".
-- **Embeddings alone regress twice** ("sleep" and "romantic"), so hybrid stays the default.
+- **Hybrid's one regression is fixed.** The first version, with weight 0.5 and every note that cleared 0.64, passed 22/23 and failed "romantic dinner music". There were two causes. First, the sleep and system notes (0.64, against 0.81 for the romantic note) overwrote the targets with `mood: peaceful, acousticness: 0.9`. Second, at 0.5 the similarity still pulled in a valence-0.47 song. The fixes are the note margin, "meaning-found notes only set targets when no keyword note matched", and weight 0.4. A weight sweep on that case passed at 0.2, 0.3 and 0.4 and failed at 0.5. Weight 0.4 is the smallest change, which limits fitting to these 23 cases.
+- **Finer song cards fixed "sleep" for embeddings alone.** With three bands, everything from energy 0.35 to 0.65 was "medium energy", so You Are Enough (0.50) ranked as a sleep song. With five bands, the top sleep pick is Nowesind (energy 0.09) and confidence rose from 0.70 to 0.82. This took one re-embed of the 300 songs.
+- **The re-embed exposed a hybrid weakness, which is now fixed.** "Campfire" matches no note by keyword, so its targets came from the closest note found by meaning: the driving note (0.69, energy 0.7, mood moody), with sleep and acoustic close behind. That's a guess. Now a note found by meaning sets targets only when it is the only clear match, and otherwise similarity alone ranks. Campfire, lazy afternoon and first warm day (each with one clear note) all pass.
+- **Embeddings alone still fails twice, so hybrid stays the default.** On "romantic", Don't Know Why has energy 0.22, below the criterion's 0.3. On "lazy afternoon", 2055 has energy 0.51 against a limit of 0.5. Similarity can't enforce numeric limits; hybrid's feature score does.
 - **No match and injection now answer instead of clarifying.** Embeddings give "polka" and the Bohemian Rhapsody injection catalog picks with a weak-match warning (confidence 0.42 / 0.34). Both still pass, since the criteria accept either outcome. The injected song is never picked.
 - **Confidence isn't comparable across modes.** In embedding modes it is the top blended score, a different scale from features, and the vague requests' confidence is low (0.28–0.49): the matches are real but loose.
 

@@ -101,10 +101,17 @@ def test_duplicate_texts_are_embedded_once():
 
 
 def test_song_card_uses_plain_words():
-    card = song_card(SONGS[3])  # Library Rain: lofi, chill, energy 0.35, acousticness 0.86
+    card = song_card(SONGS[3])  # Library Rain: lofi, chill, energy 0.35, valence 0.60, acousticness 0.86, 72 BPM
     assert "Library Rain by Paper Lanterns" in card and "lofi" in card and "chill" in card
-    assert "medium energy" in card and "mostly acoustic" in card
-    assert "0." not in card
+    assert "moderate energy" in card and "warm and positive" in card and "mostly acoustic" in card
+    assert "slow tempo" in card
+    assert "0." not in card and "BPM" not in card
+
+
+def test_energy_and_valence_words_have_five_bands():
+    assert len({embeddings.energy_words(e / 20) for e in range(21)}) == 5
+    assert len({embeddings.valence_words(v / 20) for v in range(21)}) == 5
+    assert embeddings.energy_words(0.0) != embeddings.energy_words(0.5)  # sleepy vs. steady
 
 
 # ---------------------------------------------------------------- Gemini embedder (SDK mocked)
@@ -241,6 +248,35 @@ def test_hybrid_adds_notes_found_by_meaning():
     sad = next(n for n in KB if "sad" in n["tags"])
     result = ask(VAGUE, SONGS, KB, retrieval="hybrid", index=StubIndex(notes=[(sad, 0.7)]))
     assert result.notes == [sad] and result.prefs.get("valence") == sad["prefs"].get("valence")
+
+
+def test_notes_found_by_meaning_do_not_override_keyword_targets():
+    romantic = next(n for n in KB if n["id"] == "mood-romantic")
+    sleep = next(n for n in KB if n["id"] == "activity-sleep")
+    result = ask("romantic dinner music", SONGS, KB, retrieval="hybrid", index=StubIndex(notes=[(sleep, 0.7)]))
+    assert sleep in result.notes  # still shown as context
+    assert result.prefs == ask("romantic dinner music", SONGS, KB).prefs  # targets from the keyword note only
+    assert romantic in result.notes
+
+
+def test_one_clear_meaning_note_sets_targets_but_several_do_not():
+    sad = next(n for n in KB if n["id"] == "mood-sad")
+    drive = next(n for n in KB if n["id"] == "activity-drive")
+    one = ask(VAGUE, SONGS, KB, retrieval="hybrid", index=StubIndex(notes=[(sad, 0.66)]))
+    assert one.prefs.get("valence") == sad["prefs"].get("valence")
+    several = ask(VAGUE, SONGS, KB, retrieval="hybrid", index=StubIndex(best_song=4, notes=[(drive, 0.69), (sad, 0.67)]))
+    assert several.notes == [drive, sad]  # still shown as context
+    assert several.prefs == {"genre": "", "mood": ""}  # no guessed targets: similarity alone ranks
+    assert several.candidates[0][0]["id"] == 4
+
+
+def test_similar_notes_keeps_only_notes_close_to_the_best():
+    store = NumpyStore()
+    index = SemanticIndex([], [], FakeEmbedder(), VectorCache(), store)
+    index.notes = {n["id"]: n for n in KB[:3]}
+    sims = dict(zip(index.notes, [0.81, 0.77, 0.64]))
+    store.similarities = lambda kind, vector: sims
+    assert [n["id"] for n, _ in index.similar_notes("q")] == list(index.notes)[:2]
 
 
 def test_gibberish_is_still_clarified_in_hybrid_mode():
